@@ -1,75 +1,389 @@
+/** @format */
+
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  GraduationCap,
+  MessageCircle,
+  Send,
+  Users,
+  X,
+} from "lucide-react";
+
+type PerfilAtendimento = "encarregado" | "explicador";
+
+type MensagemChat = {
+  id: number;
+  remetente: "utilizador" | "equipa";
+  texto: string;
+};
+
+const mensagemInicial: MensagemChat = {
+  id: 1,
+  remetente: "equipa",
+  texto: "Olá! Como podemos ajudar com o acompanhamento escolar?",
+};
+
+const opcoesPorPerfil: Record<
+  PerfilAtendimento,
+  { pergunta: string; resposta: string }[]
+> = {
+  encarregado: [
+    {
+      pergunta: "Quais serviços oferecem?",
+      resposta:
+        "Oferecemos explicações ao domicílio e online, acompanhamento escolar contínuo, preparação para exames e apoio em disciplinas específicas.",
+    },
+    {
+      pergunta: "Como escolher um explicador?",
+      resposta:
+        "Analisamos o ano de escolaridade, as disciplinas, a localização e os objetivos do aluno para recomendar o explicador mais adequado.",
+    },
+    {
+      pergunta: "Qual é o preço?",
+      resposta:
+        "O preço depende da disciplina, modalidade, frequência e local das aulas. Pode consultar o simulador de preços ou pedir uma estimativa personalizada.",
+    },
+    {
+      pergunta: "Em que zonas atendem?",
+      resposta:
+        "Atendemos Luanda ao domicílio e oferecem também aulas online para todo o país.",
+    },
+  ],
+  explicador: [
+    {
+      pergunta: "Como me tornar explicador?",
+      resposta:
+        "Pode candidatar-se através da área de explicadores, indicando a sua formação, disciplinas, experiência e disponibilidade.",
+    },
+    {
+      pergunta: "Como funcionam os pagamentos?",
+      resposta:
+        "Os pagamentos são processados conforme os contratos ativos e as aulas confirmadas. Também disponibilizamos o acompanhamento financeiro na plataforma.",
+    },
+    {
+      pergunta: "Como receber pedidos?",
+      resposta:
+        "Os pedidos compatíveis são apresentados na plataforma para análise, aceitação e agendamento.",
+    },
+    {
+      pergunta: "Que documentação é necessária?",
+      resposta:
+        "Normalmente são necessários dados pessoais, habilitações académicas, documentos profissionais e informações sobre a disponibilidade.",
+    },
+  ],
+};
 
 export function BotaoFlutuanteWhatsapp() {
   const [visivel, setVisivel] = useState(false);
-  const [expandido, setExpandido] = useState(true);
+  const [perfil, setPerfil] = useState<PerfilAtendimento | null>(() => {
+    if (typeof window === "undefined") return null;
+    const guardado = window.localStorage.getItem("tm-educa-chat-perfil");
+    return guardado === "encarregado" || guardado === "explicador"
+      ? guardado
+      : null;
+  });
+  const [mensagens, setMensagens] = useState<MensagemChat[]>(() => {
+    if (typeof window === "undefined") return [mensagemInicial];
+
+    const guardado = window.localStorage.getItem("tm-educa-chat-publico");
+    if (!guardado) return [mensagemInicial];
+
+    try {
+      return JSON.parse(guardado);
+    } catch {
+      return [mensagemInicial];
+    }
+  });
+  const [aberto, setAberto] = useState(false);
+  const [texto, setTexto] = useState("");
+  const areaMensagens = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setVisivel(true);
-    }, 800);
+    const timer = setTimeout(() => setVisivel(true), 800);
 
     return () => clearTimeout(timer);
   }, []);
 
-  if (!visivel) return null;
+  useEffect(() => {
+    window.localStorage.setItem(
+      "tm-educa-chat-publico",
+      JSON.stringify(mensagens),
+    );
+    window.requestAnimationFrame(() => {
+      const respostas = areaMensagens.current?.querySelectorAll(
+        "[data-resposta-equipa=true]",
+      );
+      const ultimaResposta = respostas?.[respostas.length - 1];
+      ultimaResposta?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, [mensagens]);
 
-  const mensagemPadrao = encodeURIComponent(
-    "Olá TM-Educa! Gostaria de solicitar informações sobre acompanhamento escolar e explicadores para o meu filho."
-  );
-  const linkWhatsapp = `https://wa.me/244955916711?text=${mensagemPadrao}`;
+  useEffect(() => {
+    if (perfil) window.localStorage.setItem("tm-educa-chat-perfil", perfil);
+  }, [perfil]);
+
+  function escolherPerfil(novoPerfil: PerfilAtendimento) {
+    setPerfil(novoPerfil);
+    setTexto("");
+
+    const mensagensNovas: MensagemChat[] = [
+      mensagemInicial,
+      {
+        id: Date.now(),
+        remetente: "equipa",
+        texto:
+          novoPerfil === "encarregado"
+            ? "Entendido, encarregado de educação. Pode enviar a sua dúvida sobre serviços, alunos, aulas ou pagamentos."
+            : "Entendido, explicador. Pode enviar a sua dúvida sobre candidaturas, aulas, contratos, alunos ou pagamentos.",
+      },
+    ];
+
+    setMensagens(mensagensNovas);
+    window.localStorage.setItem(
+      "tm-educa-chat-publico",
+      JSON.stringify(mensagensNovas),
+    );
+  }
+
+  function continuarNoWhatsapp() {
+    const nomePerfil =
+      perfil === "encarregado" ? "Encarregado de Educação" : "Explicador";
+    const conversa = mensagens
+      .map((mensagem) =>
+        mensagem.remetente === "utilizador"
+          ? `Você perguntou: ${mensagem.texto}`
+          : `TM-Educa respondeu: ${mensagem.texto}`,
+      )
+      .join("\n\n");
+
+    const textoWhatsapp = encodeURIComponent(
+      `Olá TM-Educa! Sou ${nomePerfil}.\n${conversa ? `\nMinhas dúvidas:\n${conversa}` : "Gostaria de falar com a coordenação pedagógica."}`,
+    );
+
+    window.open(
+      `https://wa.me/244955916711?text=${textoWhatsapp}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  }
+
+  function selecionarOpcao(pergunta: string, resposta: string) {
+    setMensagens((atuais) => [
+      ...atuais,
+      { id: Date.now(), remetente: "utilizador", texto: pergunta },
+      { id: Date.now() + 1, remetente: "equipa", texto: resposta },
+    ]);
+  }
+
+  function enviarMensagemLivre() {
+    const mensagem = texto.trim();
+    if (!mensagem) return;
+
+    setMensagens((atuais) => [
+      ...atuais,
+      { id: Date.now(), remetente: "utilizador", texto: mensagem },
+      {
+        id: Date.now() + 1,
+        remetente: "equipa",
+        texto:
+          "Recebemos a sua mensagem. Pode continuar a conversa diretamente com o nosso suporte no WhatsApp.",
+      },
+    ]);
+    setTexto("");
+  }
+
+  function voltarParaPerfis() {
+    setPerfil(null);
+    setTexto("");
+    setMensagens([mensagemInicial]);
+    window.localStorage.removeItem("tm-educa-chat-perfil");
+    window.localStorage.setItem(
+      "tm-educa-chat-publico",
+      JSON.stringify([mensagemInicial]),
+    );
+  }
+
+  if (!visivel) return null;
 
   return (
     <aside
-      aria-label="Atendimento via WhatsApp"
-      className="fixed bottom-5 right-5 z-40 flex items-center gap-2 group print:hidden"
-    >
-      {/* Balão de Mensagem amigável expansível */}
-      {expandido && (
-        <div className="hidden sm:flex items-center gap-2 bg-white dark:bg-[#07182E] border border-slate-200 dark:border-slate-700/80 pl-3.5 pr-2 py-2 rounded-full shadow-xl shadow-slate-900/10 dark:shadow-black/40 text-xs transition-all duration-300">
-          <div className="flex items-center gap-1.5 font-normal text-slate-800 dark:text-slate-200">
-            <span className="w-2 h-2 rounded-full bg-[#25D366]" />
-            <a
-              href={linkWhatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#25D366] font-medium"
-            >
-              Precisa de explicador? Fale connosco
-            </a>
-          </div>
-          <button
-            type="button"
-            onClick={() => setExpandido(false)}
-            aria-label="Fechar balão de atendimento"
-            className="w-5 h-5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center transition-colors"
-          >
-            <X className="w-3 h-3" />
-          </button>
-        </div>
-      )}
+      aria-label="Chat de atendimento da TM-Educa"
+      className="fixed bottom-5 right-5 z-40 print:hidden">
+      {!aberto ? (
+        <button
+          type="button"
+          onClick={() => setAberto(true)}
+          aria-label="Abrir chat de atendimento da TM-Educa"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FF2D75] text-white shadow-lg shadow-black/20 transition-all duration-200 hover:scale-105 hover:bg-[#E11D48] active:scale-95 sm:h-14 sm:w-14">
+          <MessageCircle className="h-6 w-6 sm:h-7 sm:w-7" />
+        </button>
+      ) : (
+        <section className="flex h-[min(520px,calc(100vh-120px))] w-[calc(100vw-32px)] sm:w-95 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 dark:border-slate-700 dark:bg-[#07182E]">
+          <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+            <div className="flex items-center gap-2">
+              {perfil && (
+                <button
+                  type="button"
+                  onClick={voltarParaPerfis}
+                  aria-label="Voltar à escolha de perfil"
+                  title="Voltar"
+                  className="flex h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-[#FF2D75] dark:text-slate-300 dark:hover:bg-slate-800">
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>Voltar</span>
+                </button>
+              )}
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FF2D75] text-white">
+                {perfil === "encarregado" ? (
+                  <Users className="h-5 w-5" />
+                ) : perfil === "explicador" ? (
+                  <GraduationCap className="h-5 w-5" />
+                ) : (
+                  <MessageCircle className="h-5 w-5" />
+                )}
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-[#0A192F] dark:text-white">
+                  Atendimento TM-Educa
+                </h2>
+                <p className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Equipa disponível
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAberto(false)}
+              aria-label="Fechar chat"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white">
+              <X className="h-4 w-4" />
+            </button>
+          </header>
 
-      {/* Botão Flutuante Circular com Ícone Oficial Verdadeiro do WhatsApp (Estático, sem pulsar) */}
-      <a
-        href={linkWhatsapp}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Iniciar conversa no WhatsApp com a TM-Educa"
-        className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white shadow-lg shadow-black/20 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-          className="w-6 h-6 sm:w-7 sm:h-7"
-        >
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-        </svg>
-      </a>
+          {aberto && (
+            <>
+              <div
+                ref={areaMensagens}
+                className="flex-1 space-y-3 overflow-y-auto scrollbar-none bg-slate-50 px-4 py-4 dark:bg-[#091426]"
+                aria-live="polite">
+                {!perfil ? (
+                  <div className="flex h-full flex-col items-center justify-center text-center">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1F5] text-[#FF2D75] dark:bg-[#FF2D75]/10">
+                      <MessageCircle className="h-6 w-6" />
+                    </div>
+                    <h3 className="text-base font-semibold text-[#0A192F] dark:text-white">
+                      Como deseja ser atendido?
+                    </h3>
+                    <p className="mt-1 max-w-67.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                      Escolha o seu perfil para personalizar o atendimento.
+                    </p>
+                    <div className="mt-5 grid w-full grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => escolherPerfil("encarregado")}
+                        className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-4 text-sm font-semibold text-[#0A192F] transition hover:border-[#FF2D75] hover:text-[#FF2D75] dark:border-slate-700 dark:bg-[#07182E] dark:text-white">
+                        <Users className="h-7 w-7 text-[#FF2D75]" />
+                        <span>Encarregado</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => escolherPerfil("explicador")}
+                        className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-4 text-sm font-semibold text-[#0A192F] transition hover:border-[#FF2D75] hover:text-[#FF2D75] dark:border-slate-700 dark:bg-[#07182E] dark:text-white">
+                        <GraduationCap className="h-7 w-7 text-[#FF2D75]" />
+                        <span>Explicador</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {mensagens.map((mensagem) => (
+                      <div
+                        key={mensagem.id}
+                        className={`flex ${mensagem.remetente === "utilizador" ? "justify-end" : "justify-start"}`}>
+                        <p
+                          data-resposta-equipa={
+                            mensagem.remetente === "equipa" ? "true" : undefined
+                          }
+                          className={`max-w-[82%] rounded-lg px-3 py-2.5 text-sm leading-relaxed ${
+                            mensagem.remetente === "utilizador"
+                              ? "bg-[#0A192F] text-white"
+                              : "border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-[#07182E] dark:text-slate-200"
+                          }`}>
+                          {mensagem.texto}
+                        </p>
+                      </div>
+                    ))}
+
+                    <div className="flex justify-start">
+                      <div className="max-w-[90%] space-y-2 rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-[#07182E]">
+                        <p className="px-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          Posso responder a estas dúvidas:
+                        </p>
+                        {opcoesPorPerfil[perfil].map((opcao) => (
+                          <button
+                            key={opcao.pergunta}
+                            type="button"
+                            onClick={() =>
+                              selecionarOpcao(opcao.pergunta, opcao.resposta)
+                            }
+                            className="block w-full rounded-md border border-slate-200 px-3 py-2 text-left text-xs leading-snug text-[#0A192F] transition hover:border-[#FF2D75] hover:text-[#FF2D75] dark:border-slate-700 dark:text-slate-200">
+                            {opcao.pergunta}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {perfil && (
+                <div className="border-t border-slate-100 p-3 dark:border-slate-800">
+                  <p className="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Ou envie uma mensagem livre:
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Digite sua mensagem..."
+                      value={texto}
+                      onChange={(e) => setTexto(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") enviarMensagemLivre();
+                      }}
+                      className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-snug text-[#0A192F] placeholder:text-slate-400 transition focus:border-[#FF2D75] focus:outline-none dark:border-slate-700 dark:bg-[#07182E] dark:text-slate-200"
+                    />
+                    <button
+                      type="button"
+                      title="Enviar mensagem"
+                      aria-label="Enviar mensagem"
+                      onClick={enviarMensagemLivre}
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF2D75] text-white transition-all duration-200 hover:bg-[#E11D48] active:scale-95">
+                      <Send className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={continuarNoWhatsapp}
+                className="border-t border-slate-100 px-4 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 dark:border-slate-800 dark:text-emerald-400 dark:hover:bg-emerald-950/30">
+                Continuar esta conversa no WhatsApp
+              </button>
+
+              <button
+                type="button"
+                onClick={voltarParaPerfis}
+                className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-center text-sm font-semibold text-[#0A192F] transition hover:border-[#FF2D75] hover:text-[#FF2D75] dark:border-slate-700 dark:bg-[#07182E] dark:text-white">
+                Voltar à seleção de perfil
+              </button>
+            </>
+          )}
+        </section>
+      )}
     </aside>
   );
 }
-
