@@ -27,6 +27,7 @@ import {
   FileSignature,
   FolderArchive,
   Lock,
+  Building2,
   type LucideIcon,
 } from "lucide-react";
 import { notificarFuncionalidadeBloqueada } from "@/componentes/onboarding/GuiaOnboardingPortal";
@@ -40,6 +41,7 @@ import {
 const MAPA_ICONES: Record<NomeIconePais, LucideIcon> = {
   dashboard: LayoutDashboard,
   filhos: GraduationCap,
+  escola: Building2,
   pedidos: ClipboardList,
   acompanhamentos: CalendarClock,
   avaliacoes: Star,

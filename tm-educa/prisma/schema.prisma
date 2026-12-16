@@ -14,6 +14,7 @@ enum FuncaoUtilizador {
   ADMINISTRADOR
   ENCARREGADO
   PROFESSOR
+  ESCOLA
 }
 
 enum EstadoProfessor {
@@ -176,10 +177,14 @@ model Utilizador {
   perfilEncarregado            PerfilEncarregado?
   perfilProfessor              PerfilProfessor?
   perfilAdmin                  PerfilAdministrador?
+  perfilEscola                 Escola?
   historicosEstadosModificados HistoricoEstadoPedido[]
   contratos                    Contrato[]
   ocorrenciasCriadas           Ocorrencia[]            @relation("OcorrenciasCriadas")
   ocorrenciasAtribuidas        Ocorrencia[]            @relation("OcorrenciasAtribuidas")
+  comunicadosEscolares         ComunicadoEscolar[]
+  mensagensEscolaresEnviadas   MensagemEscolar[]       @relation("MensagensEscolaresEnviadas")
+  mensagensEscolaresRecebidas  MensagemEscolar[]       @relation("MensagensEscolaresRecebidas")
 
   @@map("utilizadores")
 }
@@ -199,8 +204,9 @@ model PerfilEncarregado {
   alunos          Aluno[]
   pedidos         PedidoAcompanhamento[]
   acompanhamentos AcompanhamentoServico[]
-  cobrancas       CobrancaCliente[]
-  avaliacoesDadas AvaliacaoProfessor[]
+  cobrancas         CobrancaCliente[]
+  avaliacoesDadas   AvaliacaoProfessor[]
+  propinasEscolares PropinaEscolar[]
 
   @@map("perfis_encarregados")
 }
@@ -222,9 +228,14 @@ model Aluno {
   criadoEm       DateTime          @default(now()) @map("criado_em")
   atualizadoEm   DateTime          @updatedAt @map("atualizado_em")
 
-  pedidos         PedidoAcompanhamento[]
-  acompanhamentos AcompanhamentoServico[]
-  avaliacoes      AvaliacaoProfessor[]
+  pedidos             PedidoAcompanhamento[]
+  acompanhamentos     AcompanhamentoServico[]
+  avaliacoes          AvaliacaoProfessor[]
+  matriculasEscolares MatriculaEscolar[]
+  presencasEscolares  PresencaEscolar[]
+  notasEscolares      NotaEscolar[]
+  propinasEscolares   PropinaEscolar[]
+  mensagensEscolares  MensagemEscolar[]
 
   @@map("alunos")
 }
@@ -254,6 +265,7 @@ model PerfilProfessor {
   folhasRemuneracao     FolhaRemuneracao[]
   avaliacoesRecebidas   AvaliacaoProfessor[]
   historicoRemuneracao  HistoricoRemuneracaoProfessor[]
+  vinculosEscolas       ProfessorEscola[]
 
   @@map("perfis_professores")
 }
@@ -696,6 +708,183 @@ model Ocorrencia {
   atualizadoEm     DateTime               @updatedAt @map("atualizado_em")
 
   @@map("ocorrencias")
+}
+
+// =========================================================================
+// MÓDULO DE GESTÃO ESCOLAR (SGE) — TM-EDUCA PARA ESCOLAS
+// =========================================================================
+
+model Escola {
+  id                 String     @id @default(uuid())
+  utilizadorId       String     @unique @map("utilizador_id")
+  utilizador         Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
+  codigo             String     @unique // ex: "TM-ESC-001"
+  nome               String
+  nif                String?
+  emailInstitucional String?    @map("email_institucional")
+  telefone           String?
+  municipio          String?
+  endereco           String?
+  logoUrl            String?    @map("logo_url") @db.Text
+  plano              String     @default("Parceiro") // Parceiro | Basico | Profissional
+  activa             Boolean    @default(true)
+  criadoEm           DateTime   @default(now()) @map("criado_em")
+  atualizadoEm       DateTime   @updatedAt @map("atualizado_em")
+
+  turmas      TurmaEscolar[]
+  professores ProfessorEscola[]
+  matriculas  MatriculaEscolar[]
+  presencas   PresencaEscolar[]
+  notas       NotaEscolar[]
+  comunicados ComunicadoEscolar[]
+  mensagens   MensagemEscolar[]
+  propinas    PropinaEscolar[]
+
+  @@map("escolas")
+}
+
+model TurmaEscolar {
+  id         String   @id @default(uuid())
+  escolaId   String   @map("escola_id")
+  escola     Escola   @relation(fields: [escolaId], references: [id], onDelete: Cascade)
+  nome       String   // ex: "7.ª A"
+  anoEscolar String   @map("ano_escolar") // ex: "7.º Ano"
+  turno      String   @default("Manhã") // Manhã | Tarde | Noite
+  anoLetivo  String   @default("2026") @map("ano_letivo")
+  sala       String?
+  capacidade Int      @default(35)
+  activa     Boolean  @default(true)
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  matriculas  MatriculaEscolar[]
+  presencas   PresencaEscolar[]
+  notas       NotaEscolar[]
+  comunicados ComunicadoEscolar[]
+
+  @@map("turmas_escolares")
+}
+
+model ProfessorEscola {
+  id               String          @id @default(uuid())
+  escolaId         String          @map("escola_id")
+  escola           Escola          @relation(fields: [escolaId], references: [id], onDelete: Cascade)
+  professorId      String          @map("professor_id")
+  professor        PerfilProfessor @relation(fields: [professorId], references: [id], onDelete: Cascade)
+  disciplinasTexto String?         @map("disciplinas_texto")
+  activo           Boolean         @default(true)
+  criadoEm         DateTime        @default(now()) @map("criado_em")
+
+  @@unique([escolaId, professorId])
+  @@map("professores_escolas")
+}
+
+model MatriculaEscolar {
+  id              String       @id @default(uuid())
+  escolaId        String       @map("escola_id")
+  escola          Escola       @relation(fields: [escolaId], references: [id], onDelete: Cascade)
+  turmaId         String       @map("turma_id")
+  turma           TurmaEscolar @relation(fields: [turmaId], references: [id], onDelete: Cascade)
+  alunoId         String       @map("aluno_id")
+  aluno           Aluno        @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  numeroEstudante String       @map("numero_estudante")
+  propinaMensalKz Int          @default(0) @map("propina_mensal_kz")
+  estado          String       @default("Activa") // Activa | Transferida | Cancelada
+  criadoEm        DateTime     @default(now()) @map("criado_em")
+
+  propinas PropinaEscolar[]
+
+  @@unique([escolaId, alunoId])
+  @@map("matriculas_escolares")
+}
+
+model PresencaEscolar {
+  id             String       @id @default(uuid())
+  escolaId       String       @map("escola_id")
+  escola         Escola       @relation(fields: [escolaId], references: [id], onDelete: Cascade)
+  turmaId        String       @map("turma_id")
+  turma          TurmaEscolar @relation(fields: [turmaId], references: [id], onDelete: Cascade)
+  alunoId        String       @map("aluno_id")
+  aluno          Aluno        @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  data           DateTime
+  estado         String       @default("Presente") // Presente | Falta | Atraso | Justificada
+  observacao     String?
+  registadoPorId String       @map("registado_por_id")
+  criadoEm       DateTime     @default(now()) @map("criado_em")
+
+  @@map("presencas_escolares")
+}
+
+model NotaEscolar {
+  id             String       @id @default(uuid())
+  escolaId       String       @map("escola_id")
+  escola         Escola       @relation(fields: [escolaId], references: [id], onDelete: Cascade)
+  turmaId        String       @map("turma_id")
+  turma          TurmaEscolar @relation(fields: [turmaId], references: [id], onDelete: Cascade)
+  alunoId        String       @map("aluno_id")
+  aluno          Aluno        @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  disciplina     String
+  trimestre      String       @default("1.º Trimestre") // 1.º Trimestre | 2.º Trimestre | 3.º Trimestre
+  nota           Float        // 0 a 20
+  observacao     String?
+  registadoPorId String       @map("registado_por_id")
+  criadoEm       DateTime     @default(now()) @map("criado_em")
+
+  @@map("notas_escolares")
+}
+
+model ComunicadoEscolar {
+  id                String        @id @default(uuid())
+  escolaId          String        @map("escola_id")
+  escola            Escola        @relation(fields: [escolaId], references: [id], onDelete: Cascade)
+  turmaId           String?       @map("turma_id")
+  turma             TurmaEscolar? @relation(fields: [turmaId], references: [id], onDelete: SetNull)
+  autorUtilizadorId String        @map("autor_utilizador_id")
+  autor             Utilizador    @relation(fields: [autorUtilizadorId], references: [id], onDelete: Cascade)
+  titulo            String
+  mensagem          String        @db.Text
+  tipo              String        @default("Aviso") // Aviso | Reuniao | Urgente | Pedagogico
+  criadoEm          DateTime      @default(now()) @map("criado_em")
+
+  @@map("comunicados_escolares")
+}
+
+model MensagemEscolar {
+  id             String     @id @default(uuid())
+  escolaId       String     @map("escola_id")
+  escola         Escola     @relation(fields: [escolaId], references: [id], onDelete: Cascade)
+  alunoId        String     @map("aluno_id")
+  aluno          Aluno      @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  remetenteId    String     @map("remetente_id")
+  remetente      Utilizador @relation("MensagensEscolaresEnviadas", fields: [remetenteId], references: [id], onDelete: Cascade)
+  destinatarioId String     @map("destinatario_id")
+  destinatario   Utilizador @relation("MensagensEscolaresRecebidas", fields: [destinatarioId], references: [id], onDelete: Cascade)
+  conteudo       String     @db.Text
+  lida           Boolean    @default(false)
+  criadoEm       DateTime   @default(now()) @map("criado_em")
+
+  @@map("mensagens_escolares")
+}
+
+model PropinaEscolar {
+  id                 String            @id @default(uuid())
+  escolaId           String            @map("escola_id")
+  escola             Escola            @relation(fields: [escolaId], references: [id], onDelete: Cascade)
+  matriculaId        String            @map("matricula_id")
+  matricula          MatriculaEscolar  @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+  alunoId            String            @map("aluno_id")
+  aluno              Aluno             @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  encarregadoId      String            @map("encarregado_id")
+  encarregado        PerfilEncarregado @relation(fields: [encarregadoId], references: [id], onDelete: Cascade)
+  numeroFatura       String            @unique @map("numero_fatura")
+  mesReferencia      String            @map("mes_referencia")
+  valorKz            Int               @map("valor_kz")
+  estado             String            @default("Pendente") // Pendente | Pago | Atrasado
+  dataVencimento     DateTime          @map("data_vencimento")
+  dataPagamento      DateTime?         @map("data_pagamento")
+  referenciaBancaria String?           @map("referencia_bancaria")
+  criadoEm           DateTime          @default(now()) @map("criado_em")
+
+  @@map("propinas_escolares")
 }
 
 

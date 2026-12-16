@@ -21,6 +21,7 @@ export async function obterUtilizadorAutenticado() {
           },
         },
         perfilAdmin: true,
+        perfilEscola: true,
       },
     });
   } catch (erro) {

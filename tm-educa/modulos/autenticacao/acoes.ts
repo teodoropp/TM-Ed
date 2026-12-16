@@ -111,6 +111,9 @@ export async function acaoEntrar(
         case "PROFESSOR":
           destino = "/portal-professor";
           break;
+        case "ESCOLA":
+          destino = "/portal-escola";
+          break;
         case "ENCARREGADO":
         default:
           destino = "/portal-encarregado";
@@ -216,6 +219,18 @@ export async function acaoRegistar(
             estado: "Pendente",
           },
         });
+      } else if (funcao === "ESCOLA") {
+        const totalEscolas = await tx.escola.count();
+        const codigo = `TM-ESC-${String(totalEscolas + 1).padStart(3, "0")}`;
+        await tx.escola.create({
+          data: {
+            utilizadorId: u.id,
+            codigo,
+            nome: nomeCompleto,
+            emailInstitucional: emailNormalizado,
+            telefone,
+          },
+        });
       }
 
       return u;
@@ -247,7 +262,9 @@ export async function acaoRegistar(
     const destino =
       novoUtilizador.funcao === "PROFESSOR"
         ? "/portal-professor/perfil?onboarding=1"
-        : "/portal-encarregado/perfil?onboarding=1";
+        : novoUtilizador.funcao === "ESCOLA"
+          ? "/portal-escola"
+          : "/portal-encarregado/perfil?onboarding=1";
 
     return {
       sucesso: true,
@@ -374,6 +391,9 @@ export async function acaoAutenticarGoogle(
           break;
         case "PROFESSOR":
           destino = "/portal-professor";
+          break;
+        case "ESCOLA":
+          destino = "/portal-escola";
           break;
         case "ENCARREGADO":
         default:

@@ -29,7 +29,7 @@ export default function LayoutPublico({ children }: { children: React.ReactNode 
         <CabecalhoBase />
       </Suspense>
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full overflow-x-clip">{children}</main>
 
       <RodapeBase />
 

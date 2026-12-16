@@ -53,7 +53,7 @@ export function CabecalhoAnimado({ children }: PropsCabecalhoAnimado) {
   return (
     <CabecalhoContext.Provider value={{ estaTransparente, rolou }}>
       <header
-        className={`fixed top-0 left-0 w-full h-14 z-50 transition-all duration-300 ${
+        className={`fixed top-0 inset-x-0 max-w-[100vw] h-14 z-50 transition-all duration-300 ${
           estaTransparente
             ? "bg-transparent border-b border-transparent shadow-none"
             : "bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs dark:bg-[#07101c]/95 dark:border-slate-800/80"

@@ -18,6 +18,9 @@ export async function CabecalhoBase() {
     } else if (sessao.funcao === "PROFESSOR") {
       linkPortal = "/portal-professor";
       etiquetaPortal = "Portal Professor";
+    } else if (sessao.funcao === "ESCOLA") {
+      linkPortal = "/portal-escola";
+      etiquetaPortal = "Portal da Escola";
     }
   }
 

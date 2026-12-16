@@ -75,10 +75,10 @@ export function SlideHero({
           />
         )}
 
-        {/* Cartão de texto com animação fluida de entrada e saída */}
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-end md:items-center justify-start p-4 pb-16 sm:p-8 sm:pl-24 md:p-10 md:pl-28 lg:pl-32">
+        {/* Cartão de texto com efeito transparente (glassmorphism) no mobile para não ofuscar a imagem */}
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-end md:items-center justify-start p-3.5 pb-14 sm:p-8 sm:pl-24 md:p-10 md:pl-28 lg:pl-32">
           <div
-            className={`pointer-events-none relative flex w-full max-w-[360px] sm:max-w-[400px] flex-col overflow-hidden rounded-xl sm:rounded-none bg-white/95 dark:bg-[#07182E]/95 p-4 sm:p-6 shadow-2xl backdrop-blur-xl transition-all duration-700 delay-100 ${
+            className={`pointer-events-none relative flex w-full max-w-[340px] sm:max-w-[400px] flex-col overflow-hidden rounded-xl md:rounded-none border border-white/30 bg-white/55 dark:border-white/15 dark:bg-[#07182E]/50 md:border-transparent md:bg-white/95 md:dark:bg-[#07182E]/95 p-3.5 sm:p-6 shadow-2xl backdrop-blur-md md:backdrop-blur-xl transition-all duration-700 delay-100 ${
               estaAtivo
                 ? "translate-y-0 opacity-100"
                 : "translate-y-6 opacity-0"
@@ -102,7 +102,7 @@ export function SlideHero({
               {/* Subtítulo em Segoe Regular */}
               {slide.subtitulo && (
                 <p
-                  className="text-xs sm:text-[13px] font-normal leading-relaxed text-slate-600 dark:text-slate-300"
+                  className="text-xs sm:text-[13px] font-normal leading-relaxed text-[#07182E]/90 dark:text-white/90 md:text-slate-600 md:dark:text-slate-300"
                   style={{
                     fontFamily: "'Segoe UI', -apple-system, sans-serif",
                     fontWeight: 400,
@@ -113,7 +113,7 @@ export function SlideHero({
 
               {/* Chancelas em Segoe Regular */}
               <div
-                className="pt-2 flex items-center gap-3 text-[11px] font-normal text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800"
+                className="pt-2 flex items-center gap-3 text-[11px] font-normal text-[#07182E] dark:text-white/90 border-t border-white/30 dark:border-white/15 md:border-slate-100 md:dark:border-slate-800"
                 style={{
                   fontFamily: "'Segoe UI', -apple-system, sans-serif",
                   fontWeight: 400,

@@ -587,7 +587,7 @@ export function SeccaoSolucoes({ dadosAnos = [] }: SeccaoSolucoesProps) {
           BANNER INFORMATIVO (CARROSSEL COM LADO ESCURO E FOTO REALISTA)
          ========================================================================= */}
       <div
-        className="relative w-[1355px] left-[-70px] rounded-[5px] overflow-hidden bg-[#061427] shadow-2xl mb-16 h-[400px] sm:h-[430px] md:h-[450px] flex items-center group/banner"
+        className="relative w-full xl:w-[1355px] xl:left-[-70px] rounded-[5px] overflow-hidden bg-[#061427] shadow-2xl mb-16 h-[400px] sm:h-[430px] md:h-[450px] flex items-center group/banner"
         onMouseEnter={() => setPausadoBanner(true)}
         onMouseLeave={() => setPausadoBanner(false)}>
         {SLIDES_BANNER_INFORMATIVO.map((slide, index) => {

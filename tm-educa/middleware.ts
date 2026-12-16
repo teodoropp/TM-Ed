@@ -3,27 +3,50 @@ import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 const NOME_COOKIE_SESSAO = "tm_educa_sessao";
-const SEGREDO_SESSAO = new TextEncoder().encode(
-  process.env.NEXTAUTH_SECRET ||
-    "chave_secreta_padrao_tm_educa_angola_2026_minimo_32_bytes_para_assinatura"
-);
+
+function obterSegredoMiddleware(): Uint8Array | null {
+  const segredoEnv = process.env.NEXTAUTH_SECRET?.trim();
+  if (segredoEnv && segredoEnv.length >= 32) {
+    return new TextEncoder().encode(segredoEnv);
+  }
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+  return new TextEncoder().encode(
+    "tm_educa_dev_local_only_secret_nao_usar_em_producao_32bytes",
+  );
+}
 
 interface PayloadToken {
   utilizadorId: string;
   email: string;
   nomeCompleto: string;
-  funcao: "ADMINISTRADOR" | "ENCARREGADO" | "PROFESSOR";
+  funcao: "ADMINISTRADOR" | "ENCARREGADO" | "PROFESSOR" | "ESCOLA";
+}
+
+function rotaPadraoPorFuncao(funcao: PayloadToken["funcao"]): string {
+  switch (funcao) {
+    case "ADMINISTRADOR":
+      return "/administracao";
+    case "PROFESSOR":
+      return "/portal-professor";
+    case "ESCOLA":
+      return "/portal-escola";
+    default:
+      return "/portal-encarregado";
+  }
 }
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(NOME_COOKIE_SESSAO)?.value;
+  const segredo = obterSegredoMiddleware();
 
   let sessao: PayloadToken | null = null;
 
-  if (token) {
+  if (token && segredo) {
     try {
-      const { payload } = await jwtVerify(token, SEGREDO_SESSAO, {
+      const { payload } = await jwtVerify(token, segredo, {
         algorithms: ["HS256"],
       });
       sessao = payload as unknown as PayloadToken;
@@ -34,23 +57,22 @@ export async function middleware(request: NextRequest) {
 
   const rotasPublicasAutenticacao = ["/entrar", "/registar", "/recuperar-senha"];
   const estaEmRotaAutenticacao = rotasPublicasAutenticacao.some((rota) =>
-    pathname.startsWith(rota)
+    pathname.startsWith(rota),
   );
 
-  // Se já está autenticado e tenta aceder ao login/registo, redireciona para o portal respetivo
   if (sessao && estaEmRotaAutenticacao) {
-    let destino = "/portal-encarregado";
-    if (sessao.funcao === "ADMINISTRADOR") destino = "/administracao";
-    if (sessao.funcao === "PROFESSOR") destino = "/portal-professor";
-    return NextResponse.redirect(new URL(destino, request.url));
+    return NextResponse.redirect(
+      new URL(rotaPadraoPorFuncao(sessao.funcao), request.url),
+    );
   }
 
-  // Rotas protegidas por RBAC
   const requerAdmin = pathname.startsWith("/administracao");
   const requerEncarregado = pathname.startsWith("/portal-encarregado");
   const requerProfessor = pathname.startsWith("/portal-professor");
+  const requerEscola = pathname.startsWith("/portal-escola");
 
-  const requerAutenticacao = requerAdmin || requerEncarregado || requerProfessor;
+  const requerAutenticacao =
+    requerAdmin || requerEncarregado || requerProfessor || requerEscola;
 
   if (requerAutenticacao) {
     if (!sessao) {
@@ -59,19 +81,40 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(urlLogin);
     }
 
-    // Validação de Função (RBAC)
     if (requerAdmin && sessao.funcao !== "ADMINISTRADOR") {
-      const destinoRedirecionamento =
-        sessao.funcao === "PROFESSOR" ? "/portal-professor" : "/portal-encarregado";
-      return NextResponse.redirect(new URL(destinoRedirecionamento, request.url));
+      return NextResponse.redirect(
+        new URL(rotaPadraoPorFuncao(sessao.funcao), request.url),
+      );
     }
 
-    if (requerEncarregado && sessao.funcao !== "ENCARREGADO" && sessao.funcao !== "ADMINISTRADOR") {
-      return NextResponse.redirect(new URL("/portal-professor", request.url));
+    if (
+      requerEncarregado &&
+      sessao.funcao !== "ENCARREGADO" &&
+      sessao.funcao !== "ADMINISTRADOR"
+    ) {
+      return NextResponse.redirect(
+        new URL(rotaPadraoPorFuncao(sessao.funcao), request.url),
+      );
     }
 
-    if (requerProfessor && sessao.funcao !== "PROFESSOR" && sessao.funcao !== "ADMINISTRADOR") {
-      return NextResponse.redirect(new URL("/portal-encarregado", request.url));
+    if (
+      requerProfessor &&
+      sessao.funcao !== "PROFESSOR" &&
+      sessao.funcao !== "ADMINISTRADOR"
+    ) {
+      return NextResponse.redirect(
+        new URL(rotaPadraoPorFuncao(sessao.funcao), request.url),
+      );
+    }
+
+    if (
+      requerEscola &&
+      sessao.funcao !== "ESCOLA" &&
+      sessao.funcao !== "ADMINISTRADOR"
+    ) {
+      return NextResponse.redirect(
+        new URL(rotaPadraoPorFuncao(sessao.funcao), request.url),
+      );
     }
   }
 
@@ -83,6 +126,7 @@ export const config = {
     "/administracao/:path*",
     "/portal-encarregado/:path*",
     "/portal-professor/:path*",
+    "/portal-escola/:path*",
     "/entrar",
     "/registar",
     "/recuperar-senha",

@@ -16,6 +16,7 @@ import {
   Calendar,
   GraduationCap,
   Users,
+  Building2,
 } from "lucide-react";
 
 interface DiaSemanaItem {
@@ -71,9 +72,9 @@ export function TelaRegistar() {
   const avisoGoogle = searchParams.get("aviso_google");
   const erroParam = searchParams.get("erro");
 
-  const [funcao, setFuncao] = React.useState<"ENCARREGADO" | "PROFESSOR">(
-    "ENCARREGADO"
-  );
+  const [funcao, setFuncao] = React.useState<
+    "ENCARREGADO" | "PROFESSOR" | "ESCOLA"
+  >("ENCARREGADO");
   const [nomeCompleto, setNomeCompleto] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [telefone, setTelefone] = React.useState("");
@@ -256,11 +257,11 @@ export function TelaRegistar() {
                 <label className="block text-[11px] sm:text-xs font-normal text-slate-300">
                   Tipo de Conta
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setFuncao("ENCARREGADO")}
-                    className={`h-10 px-3 rounded-[10px] text-xs font-normal flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+                    className={`h-10 px-2 rounded-[10px] text-xs font-normal flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
                       funcao === "ENCARREGADO"
                         ? "bg-[#E11D48] text-white border-[#E11D48] shadow-md shadow-black/20"
                         : "bg-[#102A45]/70 text-slate-300 border-slate-700/80 hover:border-slate-600"
@@ -273,7 +274,7 @@ export function TelaRegistar() {
                   <button
                     type="button"
                     onClick={() => setFuncao("PROFESSOR")}
-                    className={`h-10 px-3 rounded-[10px] text-xs font-normal flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+                    className={`h-10 px-2 rounded-[10px] text-xs font-normal flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
                       funcao === "PROFESSOR"
                         ? "bg-[#E11D48] text-white border-[#E11D48] shadow-md shadow-black/20"
                         : "bg-[#102A45]/70 text-slate-300 border-slate-700/80 hover:border-slate-600"
@@ -281,6 +282,19 @@ export function TelaRegistar() {
                   >
                     <GraduationCap className="h-3.5 w-3.5" />
                     <span>Professor</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setFuncao("ESCOLA")}
+                    className={`h-10 px-2 rounded-[10px] text-xs font-normal flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+                      funcao === "ESCOLA"
+                        ? "bg-[#E11D48] text-white border-[#E11D48] shadow-md shadow-black/20"
+                        : "bg-[#102A45]/70 text-slate-300 border-slate-700/80 hover:border-slate-600"
+                    }`}
+                  >
+                    <Building2 className="h-3.5 w-3.5" />
+                    <span>Escola</span>
                   </button>
                 </div>
               </div>

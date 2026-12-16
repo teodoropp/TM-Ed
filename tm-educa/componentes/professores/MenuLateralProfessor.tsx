@@ -22,6 +22,7 @@ import {
   LogOut,
   Settings,
   Lock,
+  Building2,
   type LucideIcon,
 } from "lucide-react";
 import { notificarFuncionalidadeBloqueada } from "@/componentes/onboarding/GuiaOnboardingPortal";
@@ -42,6 +43,7 @@ const MAPA_ICONES: Record<NomeIconeProfessor, LucideIcon> = {
   remuneracoes: DollarSign,
   perfil: UserCheck,
   comunicacao: MessageSquare,
+  escola: Building2,
 };
 
 import { useMenuProfessor } from "./ShellPortalProfessor";

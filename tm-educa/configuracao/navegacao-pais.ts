@@ -10,6 +10,7 @@
 export type NomeIconePais =
   | "dashboard"
   | "filhos"
+  | "escola"
   | "pedidos"
   | "acompanhamentos"
   | "avaliacoes"
@@ -61,6 +62,12 @@ export const GRUPOS_NAVEGACAO_PAIS: GrupoNavegacaoPais[] = [
         descricao: "Perfis e necessidades",
         href: "/portal-encarregado/alunos",
         icone: "filhos",
+      },
+      {
+        rotulo: "Vida Escolar",
+        descricao: "Notas, faltas e comunicados",
+        href: "/portal-encarregado/escola",
+        icone: "escola",
       },
       {
         rotulo: "Pedidos de Apoio",

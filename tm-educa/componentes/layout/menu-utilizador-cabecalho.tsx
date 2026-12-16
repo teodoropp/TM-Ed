@@ -6,6 +6,7 @@ import { User, LogOut, UserCheck, Loader2 } from "lucide-react";
 import { useCabecalho } from "./cabecalho-animado";
 import { PayloadSessao } from "@/modulos/autenticacao/sessao";
 import { acaoEncerrarSessaoCliente } from "@/modulos/autenticacao/acoes";
+import { ModalLoginRapido } from "@/componentes/autenticacao/ModalLoginRapido";
 
 interface PropsMenuUtilizadorCabecalho {
   sessao: PayloadSessao | null;
@@ -25,6 +26,7 @@ export function MenuUtilizadorCabecalho({
 }: PropsMenuUtilizadorCabecalho) {
   const { estaTransparente } = useCabecalho();
   const [aberto, setAberto] = useState(false);
+  const [modalLoginAberto, setModalLoginAberto] = useState(false);
   const [aSair, setASair] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const fecharTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -93,7 +95,14 @@ export function MenuUtilizadorCabecalho({
       {/* Botão de Gatilho no Cabeçalho */}
       <button
         type="button"
-        onClick={() => setAberto((prev) => !prev)}
+        onClick={() => {
+          if (!sessao && typeof window !== "undefined" && window.innerWidth < 768) {
+            setAberto(false);
+            setModalLoginAberto(true);
+            return;
+          }
+          setAberto((prev) => !prev);
+        }}
         aria-expanded={aberto}
         aria-haspopup="dialog"
         className={`group flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all duration-200 cursor-pointer select-none focus:outline-none focus:ring-0 ${
@@ -150,7 +159,7 @@ export function MenuUtilizadorCabecalho({
         >
           {/* Cartão de Conteúdo com bordas quadradas */}
           <div
-            className="relative w-[340px] sm:w-[380px] bg-white dark:bg-[#07182E] rounded-none p-6 sm:p-7 shadow-2xl border border-slate-200/90 dark:border-slate-800 text-left backdrop-blur-xl"
+            className="relative w-[min(340px,calc(100vw-1.5rem))] sm:w-[380px] bg-white dark:bg-[#07182E] rounded-none p-6 sm:p-7 shadow-2xl border border-slate-200/90 dark:border-slate-800 text-left backdrop-blur-xl"
             style={{ fontFamily: "'Segoe UI', -apple-system, sans-serif" }}
           >
             {!sessao ? (
@@ -166,13 +175,16 @@ export function MenuUtilizadorCabecalho({
 
                 {/* Botões de Ação em Pílula */}
                 <div className="mt-6 flex items-center gap-3">
-                  <Link
-                    href="/entrar"
-                    onClick={() => setAberto(false)}
-                    className="flex-1 text-center py-2.5 sm:py-3 px-4 rounded-full bg-[#e11d48] hover:bg-[#be123c] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-rose-500/25 active:scale-95 transition-all select-none"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAberto(false);
+                      setModalLoginAberto(true);
+                    }}
+                    className="flex-1 text-center py-2.5 sm:py-3 px-4 rounded-full bg-[#e11d48] hover:bg-[#be123c] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-rose-500/25 active:scale-95 transition-all select-none cursor-pointer"
                   >
                     INICIAR SESSÃO
-                  </Link>
+                  </button>
 
                   <Link
                     href="/registar"
@@ -235,6 +247,11 @@ export function MenuUtilizadorCabecalho({
           </div>
         </div>
       )}
+
+      <ModalLoginRapido
+        aberto={modalLoginAberto}
+        aoFechar={() => setModalLoginAberto(false)}
+      />
     </div>
   );
 }

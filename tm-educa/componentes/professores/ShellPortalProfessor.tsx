@@ -11,6 +11,7 @@ import {
   DollarSign,
   UserCheck,
   MessageSquare,
+  Building2,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -40,6 +41,7 @@ const MAPA_ICONES: Record<NomeIconeProfessor, LucideIcon> = {
   remuneracoes: DollarSign,
   perfil: UserCheck,
   comunicacao: MessageSquare,
+  escola: Building2,
 };
 
 const ROTULOS_CURTOS_TOPO: Record<string, string> = {

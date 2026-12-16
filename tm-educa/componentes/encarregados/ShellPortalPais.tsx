@@ -13,6 +13,7 @@ import {
   UserCog,
   FileSignature,
   FolderArchive,
+  Building2,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -35,6 +36,7 @@ import type { ItemBarraInferior } from "@/componentes/layout/BarraInferiorMobile
 const MAPA_ICONES: Record<NomeIconePais, LucideIcon> = {
   dashboard: LayoutDashboard,
   filhos: GraduationCap,
+  escola: Building2,
   pedidos: ClipboardList,
   acompanhamentos: CalendarClock,
   avaliacoes: Star,
@@ -163,6 +165,7 @@ export function ShellPortalPais({
   /* Resto do portal, na folha do botão central. */
   const extrasBarraInferior: ItemBarraInferior[] = React.useMemo(
     () => [
+      { rotulo: "Vida Escolar", href: "/portal-encarregado/escola", icone: Building2 },
       { rotulo: "Pedidos", href: "/portal-encarregado/pedidos", icone: ClipboardList },
       {
         rotulo: "Avaliações",

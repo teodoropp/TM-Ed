@@ -36,7 +36,7 @@ export const esquemaRegistar = z.object({
     .string()
     .min(1, "A palavra-passe é obrigatória.")
     .min(8, "A palavra-passe deve conter pelo menos 8 caracteres."),
-  funcao: z.enum(["ENCARREGADO", "PROFESSOR"]),
+  funcao: z.enum(["ENCARREGADO", "PROFESSOR", "ESCOLA"]),
 });
 
 export type DadosRegistar = z.infer<typeof esquemaRegistar>;

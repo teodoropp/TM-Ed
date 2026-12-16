@@ -2,7 +2,11 @@
  * Definições de tipos centrais para a plataforma TM-Educa.
  */
 
-export type FuncaoUtilizador = "ADMINISTRADOR" | "ENCARREGADO" | "PROFESSOR";
+export type FuncaoUtilizador =
+  | "ADMINISTRADOR"
+  | "ENCARREGADO"
+  | "PROFESSOR"
+  | "ESCOLA";
 
 export type EstadoProfessor =
   | "Pendente"

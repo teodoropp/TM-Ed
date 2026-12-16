@@ -271,7 +271,7 @@ export async function enviarEmail(
 export async function enviarEmailBoasVindas(dados: {
   nomeCompleto: string;
   email: string;
-  funcao: "ENCARREGADO" | "PROFESSOR" | "ADMINISTRADOR";
+  funcao: "ENCARREGADO" | "PROFESSOR" | "ADMINISTRADOR" | "ESCOLA";
 }): Promise<ResultadoEnvioEmail> {
   const urlBase = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const primeiroNome = dados.nomeCompleto.trim().split(" ")[0] || dados.nomeCompleto;

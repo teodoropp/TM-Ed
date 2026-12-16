@@ -17,7 +17,8 @@ export type NomeIconeProfessor =
   | "disponibilidade"
   | "remuneracoes"
   | "perfil"
-  | "comunicacao";
+  | "comunicacao"
+  | "escola";
 
 export type ChaveContadorProfessor = "propostas" | "aulasHoje";
 
@@ -75,6 +76,12 @@ export const GRUPOS_NAVEGACAO_PROFESSOR: GrupoNavegacaoProfessor[] = [
         descricao: "Contactos e avisos com encarregados",
         href: "/portal-professor/comunicacao",
         icone: "comunicacao",
+      },
+      {
+        rotulo: "Minhas Escolas",
+        descricao: "Chamada, notas e turmas escolares",
+        href: "/portal-professor/escola",
+        icone: "escola",
       },
     ],
   },

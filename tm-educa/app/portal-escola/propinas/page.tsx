@@ -1,0 +1,27 @@
+export const dynamic = "force-dynamic";
+
+import { redirect } from "next/navigation";
+import { obterEscolaLogada } from "@/modulos/escolas/consultas";
+import { GestaoPropinasEscola } from "@/componentes/escolas/GestaoEscolaInterativa";
+
+export default async function PaginaPropinasEscola() {
+  const escola = await obterEscolaLogada();
+  if (!escola) redirect("/portal-escola");
+
+  return (
+    <div className="container mx-auto max-w-7xl space-y-5 px-0 py-0 lg:px-8 lg:py-6">
+      <div>
+        <h1 className="text-xl font-bold text-black dark:text-white">
+          Propinas & Tesouraria Escolar
+        </h1>
+        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+          Emita mensalidades escolares e confirme os pagamentos dos encarregados.
+        </p>
+      </div>
+      <GestaoPropinasEscola
+        matriculas={escola.matriculas}
+        propinas={escola.propinas}
+      />
+    </div>
+  );
+}
