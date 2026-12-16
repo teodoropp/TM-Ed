@@ -4,10 +4,25 @@ import crypto from "crypto";
 import { FuncaoUtilizador } from "@/tipos";
 
 export const NOME_COOKIE_SESSAO = "tm_educa_sessao";
-const CHAVE_SECRETA_TEXTO =
-  process.env.NEXTAUTH_SECRET ||
-  "chave_secreta_padrao_tm_educa_angola_2026_minimo_32_bytes_para_assinatura";
-const SEGREDO_SESSAO = new TextEncoder().encode(CHAVE_SECRETA_TEXTO);
+
+function obterChaveSecreta(): string {
+  const segredoEnv = process.env.NEXTAUTH_SECRET?.trim();
+  if (segredoEnv && segredoEnv.length >= 32) {
+    return segredoEnv;
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "SEGURANÇA CRÍTICA: A variável NEXTAUTH_SECRET (mínimo 32 caracteres) é obrigatória em produção.",
+    );
+  }
+
+  return "tm_educa_dev_local_only_secret_nao_usar_em_producao_32bytes";
+}
+
+function obterSegredoCodificado(): Uint8Array {
+  return new TextEncoder().encode(obterChaveSecreta());
+}
 
 export interface PayloadSessao {
   utilizadorId: string;
@@ -27,7 +42,7 @@ export async function criarTokenSessao(
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${duracaoHoras}h`)
-    .sign(SEGREDO_SESSAO);
+    .sign(obterSegredoCodificado());
 }
 
 /**
@@ -37,7 +52,7 @@ export async function verificarTokenSessao(
   token: string
 ): Promise<PayloadSessao | null> {
   try {
-    const { payload } = await jwtVerify(token, SEGREDO_SESSAO, {
+    const { payload } = await jwtVerify(token, obterSegredoCodificado(), {
       algorithms: ["HS256"],
     });
     return payload as unknown as PayloadSessao;
@@ -95,11 +110,18 @@ function calcularCodigo6Digitos(
   indiceJanela: number
 ): string {
   const hmac = crypto
-    .createHmac("sha256", CHAVE_SECRETA_TEXTO)
+    .createHmac("sha256", obterChaveSecreta())
     .update(`${utilizadorId}:${email.toLowerCase()}:${palavraPasseHash}:${indiceJanela}`)
     .digest("hex");
   const numero = parseInt(hmac.slice(0, 8), 16) % 900000;
   return String(100000 + numero);
+}
+
+function compararTempoConstante(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 /**
@@ -129,7 +151,7 @@ export async function gerarDadosRecuperacaoSenha(dados: {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("30m")
-    .sign(SEGREDO_SESSAO);
+    .sign(obterSegredoCodificado());
 
   return { codigo, token };
 }
@@ -146,7 +168,7 @@ export async function verificarDadosRecuperacaoSenha(dados: {
 }): Promise<boolean> {
   const valor = dados.codigoOuToken.trim();
 
-  // 1. Se for código numérico de 6 dígitos
+  // 1. Se for código numérico de 6 dígitos (comparação em tempo constante)
   if (/^\d{6}$/.test(valor)) {
     const janelaAtual = Math.floor(Date.now() / JANELA_CODIGO_MS);
     for (const desvio of [0, -1, -2]) {
@@ -156,7 +178,7 @@ export async function verificarDadosRecuperacaoSenha(dados: {
         dados.palavraPasseHashAtual,
         janelaAtual + desvio
       );
-      if (esperado === valor) {
+      if (compararTempoConstante(esperado, valor)) {
         return true;
       }
     }
@@ -165,7 +187,7 @@ export async function verificarDadosRecuperacaoSenha(dados: {
 
   // 2. Se for token JWT do link de recuperação
   try {
-    const { payload } = await jwtVerify(valor, SEGREDO_SESSAO, {
+    const { payload } = await jwtVerify(valor, obterSegredoCodificado(), {
       algorithms: ["HS256"],
     });
     return (

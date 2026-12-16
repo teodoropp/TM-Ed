@@ -10,7 +10,9 @@ import {
   EstadoContrato,
   EstadoAcompanhamento,
   TipoContrato,
+  MotivoAlteracaoRemuneracao,
 } from "@prisma/client";
+import { recalcularRemuneracaoProfessor } from "@/modulos/professores/remuneracao";
 import { revalidatePath } from "next/cache";
 
 export interface RespostaAcaoContrato {
@@ -140,6 +142,15 @@ export async function acaoAtivarAcompanhamentoEGerarContrato(
           },
         });
       }
+
+      // Modelo progressivo: fixa a percentagem e a remuneração mensal deste explicador.
+      await recalcularRemuneracaoProfessor(tx, acompanhamento.professorId, {
+        motivo: MotivoAlteracaoRemuneracao.NovaAtribuicao,
+        alunoId: acompanhamento.alunoId,
+        acompanhamentoId: acompanhamento.id,
+        descricao: "Acompanhamento activado pelo contrato.",
+        registadoPorId: sessao?.utilizadorId ?? null,
+      });
 
       // 3. Gerar Aulas no Calendário caso ainda não existam
       if (totalAulasGeradas === 0) {

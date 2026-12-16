@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sanitizarCallbackUrl } from "@/servicos/seguranca";
 import bcrypt from "bcryptjs";
 import { baseDados } from "@/servicos/base-dados";
 import { criarTokenSessao } from "@/modulos/autenticacao/sessao";
@@ -47,13 +48,23 @@ export async function GET(request: NextRequest) {
       ) {
         funcaoDesejada = estadoObj.funcao;
       }
-      callbackUrl = estadoObj.callbackUrl || "";
-      if (nonceEsperado && estadoObj.nonce !== nonceEsperado) {
-        console.warn("Aviso de segurança: Nonce OAuth não coincidiu.");
+      callbackUrl = sanitizarCallbackUrl(estadoObj.callbackUrl);
+      if (!nonceEsperado || estadoObj.nonce !== nonceEsperado) {
+        const urlErroCsrf = new URL("/entrar", urlBase);
+        urlErroCsrf.searchParams.set("erro_google", "sessao_expirada");
+        const respErro = NextResponse.redirect(urlErroCsrf);
+        respErro.cookies.delete("tm_google_oauth_nonce");
+        return respErro;
       }
-    } catch (e) {
-      console.warn("Aviso ao analisar state do Google:", e);
+    } catch {
+      const urlErroState = new URL("/entrar", urlBase);
+      urlErroState.searchParams.set("erro_google", "estado_invalido");
+      return NextResponse.redirect(urlErroState);
     }
+  } else {
+    const urlSemState = new URL("/entrar", urlBase);
+    urlSemState.searchParams.set("erro_google", "estado_invalido");
+    return NextResponse.redirect(urlSemState);
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
@@ -116,6 +127,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 3. Procura na base de dados se o utilizador já existe
+    let ehNovoUtilizador = false;
     let utilizador = await baseDados.utilizador.findUnique({
       where: { email: emailNormalizado },
     });
@@ -127,6 +139,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(urlRetorno);
       }
     } else {
+      ehNovoUtilizador = true;
       // 4. Cadastra automaticamente o novo utilizador via Google
       const nomeFinal =
         googleUser.name?.trim() ||
@@ -171,11 +184,14 @@ export async function GET(request: NextRequest) {
 
       // Envia e-mail de boas-vindas
       try {
-        await enviarEmailBoasVindas({
+        const resEmail = await enviarEmailBoasVindas({
           nomeCompleto: utilizador.nomeCompleto,
           email: utilizador.email,
           funcao: utilizador.funcao,
         });
+        console.info(
+          `[TM-Educa Registo Google] E-mail de boas-vindas para ${utilizador.email}: ${resEmail.metodo}`
+        );
       } catch (eEmail) {
         console.warn("Aviso ao enviar e-mail de boas-vindas (Google):", eEmail);
       }
@@ -191,7 +207,12 @@ export async function GET(request: NextRequest) {
 
     // 6. Determina o destino após login/registo
     let destino = callbackUrl;
-    if (
+    if (ehNovoUtilizador && utilizador.funcao !== "ADMINISTRADOR") {
+      destino =
+        utilizador.funcao === "PROFESSOR"
+          ? "/portal-professor/perfil?onboarding=1"
+          : "/portal-encarregado/perfil?onboarding=1";
+    } else if (
       !destino ||
       destino === "/" ||
       destino.startsWith("/entrar") ||

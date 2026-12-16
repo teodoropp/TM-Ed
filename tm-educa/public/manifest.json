@@ -1,23 +1,55 @@
 {
+  "id": "/portal-encarregado",
   "name": "TM-Educa — Acompanhamento Escolar e Explicações",
   "short_name": "TM-Educa",
   "description": "Ecossistema de educação, explicações ao domicílio e aulas online em Luanda e Angola.",
-  "start_url": "/",
+  "start_url": "/portal-encarregado",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#060a12",
-  "theme_color": "#07182E",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "orientation": "portrait-primary",
+  "lang": "pt-PT",
+  "dir": "ltr",
+  "categories": ["education"],
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/logo/icone-tmeduca.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icones/icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pagamentos e faturas",
+      "short_name": "Pagar",
+      "url": "/portal-encarregado/pagamentos",
+      "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Aulas e acompanhamentos",
+      "short_name": "Aulas",
+      "url": "/portal-encarregado/acompanhamentos",
+      "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Novo pedido de apoio",
+      "short_name": "Novo pedido",
+      "url": "/portal-encarregado/pedidos/novo",
+      "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }]
     }
   ]
 }

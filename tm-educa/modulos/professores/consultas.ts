@@ -83,16 +83,37 @@ export async function obterProfessoresAtivosParaSubstituicao() {
 /**
  * Consulta todos os acompanhamentos e respetivos alunos de um professor.
  */
+/**
+ * Acompanhamentos do professor SEM valores comerciais: o preço cobrado ao encarregado,
+ * a estimativa mensal e as percentagens internas nunca saem para o portal do professor.
+ */
 export async function obterAcompanhamentosProfessor(professorId: string) {
   return await baseDados.acompanhamentoServico.findMany({
     where: {
       professorId,
     },
-    include: {
+    select: {
+      id: true,
+      codigo: true,
+      alunoId: true,
+      modalidade: true,
+      duracaoMinutos: true,
+      frequenciaSemanal: true,
+      diasSemana: true,
+      horarioPreferencial: true,
+      remuneracaoMensalKz: true,
+      estado: true,
+      dataInicio: true,
+      dataFim: true,
+      municipio: true,
+      bairro: true,
+      endereco: true,
+      criadoEm: true,
       aluno: true,
       disciplina: true,
       encarregado: {
-        include: {
+        select: {
+          id: true,
           utilizador: {
             select: {
               id: true,
@@ -104,6 +125,19 @@ export async function obterAcompanhamentosProfessor(professorId: string) {
         },
       },
       aulas: {
+        select: {
+          id: true,
+          numeroSessao: true,
+          dataHoraInicio: true,
+          dataHoraFim: true,
+          duracaoMinutos: true,
+          modalidade: true,
+          estado: true,
+          sumario: true,
+          trabalhosDeCasa: true,
+          observacoesPedagogicas: true,
+          registadoEm: true,
+        },
         orderBy: { dataHoraInicio: "desc" },
       },
     },

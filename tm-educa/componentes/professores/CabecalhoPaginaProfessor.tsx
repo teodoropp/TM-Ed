@@ -66,17 +66,15 @@ export function CabecalhoPaginaProfessor({
 
         <div className="flex items-center gap-3">
           {Icone && (
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/15 to-emerald-500/5 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25 shadow-xs transition-transform duration-300 hover:scale-105">
-              <Icone className="h-5 w-5" />
-            </div>
+            <Icone className="h-6 w-6 shrink-0 text-[#FF2D75]" />
           )}
-          <h1 className="text-2xl font-normal tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+          <h1 className="text-2xl font-normal tracking-tight text-black sm:text-3xl dark:text-white">
             {titulo}
           </h1>
         </div>
 
         {descricao && (
-          <p className="max-w-3xl text-sm leading-relaxed text-slate-500 dark:text-slate-400 font-normal">
+          <p className="max-w-3xl text-sm leading-relaxed text-neutral-800 dark:text-slate-400 font-normal">
             {descricao}
           </p>
         )}

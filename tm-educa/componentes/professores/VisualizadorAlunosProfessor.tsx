@@ -114,7 +114,7 @@ export function VisualizadorAlunosProfessor({ acompanhamentos }: VisualizadorAlu
         <div className="p-4 rounded-[5px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07182E] shadow-sm">
           <div className="flex items-center justify-between text-slate-500 text-xs">
             <span>Alunos Ativos</span>
-            <Users className="h-4 w-4 text-emerald-500" />
+            <Users className="h-4 w-4 text-[#FF2D75]" />
           </div>
           <p className="text-2xl font-normal text-slate-900 dark:text-white mt-1">
             {estatisticas.totalAlunos}
@@ -278,7 +278,7 @@ export function VisualizadorAlunosProfessor({ acompanhamentos }: VisualizadorAlu
                           href={`https://wa.me/${numeroWhatsapp}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="h-8 px-2.5 rounded-[5px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5 font-normal text-xs transition-colors"
+                          className="h-8 px-2.5 rounded-[5px] bg-[#FF2D75]/15 hover:bg-[#FF2D75]/25 text-[#FF2D75] dark:text-[#FF2D75] border border-[#FF2D75]/30 flex items-center gap-1.5 font-normal text-xs transition-colors"
                           title="Enviar mensagem WhatsApp"
                         >
                           <MessageCircle className="h-3.5 w-3.5" />
@@ -291,7 +291,7 @@ export function VisualizadorAlunosProfessor({ acompanhamentos }: VisualizadorAlu
                   {/* Rodapé com progresso e link de aulas */}
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                     <span className="text-slate-500 flex items-center gap-1">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#FF2D75]" />
                       {aulasRealizadas} aulas dadas
                     </span>
 

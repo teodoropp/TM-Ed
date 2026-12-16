@@ -8,7 +8,7 @@ export const Cartao = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-[5px] border border-slate-200/80 bg-white text-slate-900 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100",
+      "rounded-[5px] border border-slate-300 bg-white text-black shadow-xs transition-all hover:shadow-sm dark:border-slate-800 dark:bg-[#07182E] dark:text-slate-100",
       className
     )}
     {...props}
@@ -35,7 +35,7 @@ export const CartaoTitulo = React.forwardRef<
   <h3
     ref={ref}
     className={cn(
-      "text-xl font-normal leading-tight tracking-tight text-slate-900 dark:text-slate-100",
+      "text-xl font-normal leading-tight tracking-tight text-black dark:text-slate-100",
       className
     )}
     {...props}
@@ -49,7 +49,7 @@ export const CartaoDescricao = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn("text-sm text-slate-500 dark:text-slate-400 leading-relaxed", className)}
+    className={cn("text-sm text-neutral-700 dark:text-slate-400 leading-relaxed", className)}
     {...props}
   />
 ));

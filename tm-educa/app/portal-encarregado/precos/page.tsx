@@ -36,7 +36,7 @@ export default async function PaginaPrecosEncarregado() {
   );
 
   return (
-    <div className="container mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container mx-auto max-w-7xl space-y-6 px-0 py-0 lg:space-y-8 lg:px-8 lg:py-8">
       <CabecalhoPaginaPais
         titulo="Preçário e Simulador"
         descricao="Transparência absoluta. Conheça as taxas regulamentadas por aula e simule o investimento mensal para o acompanhamento escolar dos seus filhos."
@@ -63,7 +63,7 @@ export default async function PaginaPrecosEncarregado() {
       <section className="space-y-4 border-t border-slate-200 pt-6 dark:border-slate-800">
         <div>
           <h2 className="flex items-center gap-2 text-base text-slate-900 dark:text-white">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <ShieldCheck className="h-4 w-4 text-[#FF2D75]" />
             Tabela Oficial de Preços por Ciclo de Ensino
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">

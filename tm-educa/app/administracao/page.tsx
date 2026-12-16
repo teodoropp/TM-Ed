@@ -18,7 +18,7 @@ import {
   CheckCircle2,
   Clock,
   AlertTriangle,
-  Sparkles,
+  Award,
 } from "lucide-react";
 import Image from "next/image";
 import { obterUtilizadorAutenticado } from "@/modulos/autenticacao/consultas";
@@ -39,6 +39,7 @@ import { Badge } from "@/componentes/ui/badge";
 import { CabecalhoPagina } from "@/componentes/admin/cabecalho-pagina";
 import { CartaoKpi } from "@/componentes/admin/cartao-kpi";
 import { AmbienteAdmin } from "@/componentes/admin/ambiente-admin";
+import { PainelAdminMobile } from "@/componentes/mobile/PainelAdminMobile";
 import {
   AnelProgresso,
   BarraProgresso,
@@ -249,6 +250,32 @@ export default async function PaginaAdministracao() {
 
   return (
     <AmbienteAdmin>
+      {/* TELEMÓVEL */}
+      <div className="lg:hidden">
+        <PainelAdminMobile
+          receitaLiquidada={formatarKz(resumoFinanceiro.totalFaturadoPagoKz)}
+          margemBruta={formatarKz(resumoFinanceiro.margemBrutaKz)}
+          margemPercentual={resumoFinanceiro.margemBrutaPercentual}
+          pendenteReceber={formatarKz(resumoFinanceiro.totalPendenteReceberKz)}
+          pedidosEmAberto={pedidosEmAberto}
+          ocorrenciasUrgentes={qualidade.ocorrenciasUrgentes}
+          ocorrenciasAbertas={qualidade.ocorrenciasAbertas}
+          totalAlunos={totalAlunos}
+          totalProfessores={totalProfessores}
+          totalAvaliacoes={qualidade.totalAvaliacoes}
+          mediaQualidade={qualidade.mediaGlobal}
+          aulas={graficoAulas}
+          pedidosRecentes={pedidosRecentes.map((pedido) => ({
+            id: pedido.id,
+            aluno: pedido.aluno?.nomeCompleto ?? "Pedido sem filho",
+            disciplina: pedido.disciplina?.nome ?? "Disciplina por definir",
+            anoEscolar: pedido.anoEscolar?.nome ?? "Ano por definir",
+            rotuloEstado: obterDetalheEstadoPedido(pedido.estado).rotulo,
+          }))}
+        />
+      </div>
+
+      <div className="hidden space-y-6 lg:block">
       <CabecalhoPagina
         titulo={`Olá, ${utilizador.nomeCompleto.split(" ")[0]}`}
         descricao="Painel executivo da TM-Educa. Acompanhe a operação, o desempenho pedagógico e a saúde financeira do ecossistema."
@@ -282,7 +309,7 @@ export default async function PaginaAdministracao() {
 
           <div className="relative flex h-full flex-col justify-center gap-3 p-6 sm:p-8">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-[5px] bg-[#FF2D75]/20 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-[#ff7aa8]">
-              <Sparkles className="h-3 w-3" />
+              <Award className="h-3 w-3" />
               Acompanhamento Escolar
             </span>
 
@@ -723,6 +750,7 @@ export default async function PaginaAdministracao() {
           </div>
         </Cartao>
       </section>
+      </div>
     </AmbienteAdmin>
   );
 }

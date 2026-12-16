@@ -2,12 +2,14 @@
 
 import { baseDados } from "@/servicos/base-dados";
 import { obterSessao } from "@/modulos/autenticacao/sessao";
+import { calcularRemuneracaoActualProfessor } from "@/modulos/professores/remuneracao";
 import {
   formatarNumeroFatura,
   formatarCodigoFolhaRemuneracao,
   apurarRemuneracaoDocente,
 } from "@/regras/calculo-financeiro";
 import { revalidatePath } from "next/cache";
+import { criarEEnviarNotificacao } from "@/servicos/notificacoes-push";
 
 export interface RespostaAcaoFinanceira {
   sucesso: boolean;
@@ -56,6 +58,14 @@ export async function acaoGerarCobrancaMensal(dados: {
       dataVencimento: new Date(dados.dataVencimentoStr),
     },
   });
+
+  await criarEEnviarNotificacao({
+    utilizadorId: contrato.utilizadorId,
+    titulo: `Nova fatura · ${dados.mesReferencia}`,
+    mensagem: `A fatura ${numeroFatura} (${contrato.valorMensalKz.toLocaleString("pt-PT")} Kz) já está disponível para pagamento.`,
+    url: "/portal-encarregado/pagamentos",
+    tipo: "financeiro",
+  }).catch(() => undefined);
 
   revalidatePath("/administracao/financeiro");
   revalidatePath("/administracao/contratos");
@@ -146,6 +156,9 @@ export async function acaoValidarPagamentoCliente(dados: {
 
   const cobranca = await baseDados.cobrancaCliente.findUnique({
     where: { id: dados.cobrancaId },
+    include: {
+      encarregado: { select: { utilizadorId: true } },
+    },
   });
 
   if (!cobranca) {
@@ -161,6 +174,16 @@ export async function acaoValidarPagamentoCliente(dados: {
         validadoPorId: sessao.utilizadorId,
       },
     });
+
+    if (cobranca.encarregado?.utilizadorId) {
+      await criarEEnviarNotificacao({
+        utilizadorId: cobranca.encarregado.utilizadorId,
+        titulo: "Pagamento confirmado",
+        mensagem: `A fatura ${cobranca.numeroFatura} foi validada e liquidada com sucesso.`,
+        url: "/portal-encarregado/pagamentos",
+        tipo: "financeiro",
+      }).catch(() => undefined);
+    }
 
     revalidatePath("/administracao/financeiro");
     revalidatePath("/portal-encarregado/pagamentos");
@@ -183,6 +206,16 @@ export async function acaoValidarPagamentoCliente(dados: {
       },
     });
 
+    if (cobranca.encarregado?.utilizadorId) {
+      await criarEEnviarNotificacao({
+        utilizadorId: cobranca.encarregado.utilizadorId,
+        titulo: "Comprovativo rejeitado",
+        mensagem: `O comprovativo da fatura ${cobranca.numeroFatura} precisa de ser reenviado.`,
+        url: "/portal-encarregado/pagamentos",
+        tipo: "financeiro",
+      }).catch(() => undefined);
+    }
+
     revalidatePath("/administracao/financeiro");
     revalidatePath("/portal-encarregado/pagamentos");
 
@@ -194,8 +227,48 @@ export async function acaoValidarPagamentoCliente(dados: {
   }
 }
 
+const MESES_PT: Record<string, number> = {
+  janeiro: 0,
+  fevereiro: 1,
+  marco: 2,
+  março: 2,
+  abril: 3,
+  maio: 4,
+  junho: 5,
+  julho: 6,
+  agosto: 7,
+  setembro: 8,
+  outubro: 9,
+  novembro: 10,
+  dezembro: 11,
+};
+
+function intervaloMesReferencia(mesReferencia: string): { inicio: Date; fim: Date } | null {
+  const texto = (mesReferencia || "").trim().toLowerCase();
+
+  // Formato ISO: "2026-12" ou "2026/12"
+  const matchIso = texto.match(/^(\d{4})[-/](\d{1,2})$/);
+  if (matchIso) {
+    const ano = parseInt(matchIso[1], 10);
+    const mes = parseInt(matchIso[2], 10) - 1;
+    if (mes >= 0 && mes <= 11) {
+      return { inicio: new Date(ano, mes, 1), fim: new Date(ano, mes + 1, 1) };
+    }
+  }
+
+  // Formato por extenso: "Dezembro 2026" ou "Dezembro/2026"
+  const matchPt = texto.match(/^([a-zç]+)\s*(?:de\s+|\/\s*)?(\d{4})$/);
+  if (matchPt && matchPt[1] in MESES_PT) {
+    const mes = MESES_PT[matchPt[1]];
+    const ano = parseInt(matchPt[2], 10);
+    return { inicio: new Date(ano, mes, 1), fim: new Date(ano, mes + 1, 1) };
+  }
+
+  return null;
+}
+
 /**
- * Geração de folha de pagamento de remuneração do explicador com base em aulas elegíveis (Administração).
+ * Geração de folha de pagamento de remuneração do explicador com base no período de referência (Administração).
  */
 export async function acaoProcessarFolhaRemuneracao(dados: {
   professorId: string;
@@ -208,6 +281,8 @@ export async function acaoProcessarFolhaRemuneracao(dados: {
     return { sucesso: false, mensagem: "Acesso restrito à administração central." };
   }
 
+  const mesLimpo = dados.mesReferencia.trim();
+
   const professor = await baseDados.perfilProfessor.findUnique({
     where: { id: dados.professorId },
     include: { utilizador: true },
@@ -217,10 +292,35 @@ export async function acaoProcessarFolhaRemuneracao(dados: {
     return { sucesso: false, mensagem: "Professor não encontrado." };
   }
 
-  // Buscar aulas para apurar elegibilidade
+  // Evita duplicação da folha para o mesmo explicador no mesmo mês de referência
+  const folhaExistente = await baseDados.folhaRemuneracao.findFirst({
+    where: {
+      professorId: dados.professorId,
+      mesReferencia: { equals: mesLimpo, mode: "insensitive" },
+    },
+    select: { codigoFolha: true },
+  });
+
+  if (folhaExistente) {
+    return {
+      sucesso: false,
+      mensagem: `Já existe uma folha de remuneração (${folhaExistente.codigoFolha}) processada para ${mesLimpo}.`,
+    };
+  }
+
+  // Filtra as aulas estritamente pelo mês de referência (quando identificável)
+  const intervalo = intervaloMesReferencia(mesLimpo);
   const aulas = await baseDados.aula.findMany({
     where: {
       acompanhamento: { professorId: dados.professorId },
+      ...(intervalo
+        ? {
+            dataHoraInicio: {
+              gte: intervalo.inicio,
+              lt: intervalo.fim,
+            },
+          }
+        : {}),
     },
     select: {
       estado: true,
@@ -230,10 +330,13 @@ export async function acaoProcessarFolhaRemuneracao(dados: {
 
   const apuramento = apurarRemuneracaoDocente(aulas);
 
-  if (apuramento.totalAulasElegiveis === 0) {
+  // Modelo progressivo: a folha é o valor mensal fixo dos alunos activos, não a soma das aulas.
+  const remuneracaoMensal = await calcularRemuneracaoActualProfessor(dados.professorId);
+
+  if (remuneracaoMensal.totalAlunos === 0) {
     return {
       sucesso: false,
-      mensagem: "Este professor não tem aulas elegíveis para remuneração neste período.",
+      mensagem: "Este professor não tem alunos activos para remunerar neste período.",
     };
   }
 
@@ -242,15 +345,16 @@ export async function acaoProcessarFolhaRemuneracao(dados: {
   const codigoFolha = formatarCodigoFolhaRemuneracao(anoAtual, totalFolhas + 1);
 
   const descontos = dados.descontosKz || 0;
-  const valorLiquidoKz = Math.max(0, apuramento.totalBrutoKz - descontos);
+  const valorLiquidoKz = Math.max(0, remuneracaoMensal.totalMensalKz - descontos);
 
   const folha = await baseDados.folhaRemuneracao.create({
     data: {
       codigoFolha,
       professorId: dados.professorId,
-      mesReferencia: dados.mesReferencia,
+      mesReferencia: mesLimpo,
       totalAulasElegiveis: apuramento.totalAulasElegiveis,
-      valorBrutoKz: apuramento.totalBrutoKz,
+      totalAlunosActivos: remuneracaoMensal.totalAlunos,
+      valorBrutoKz: remuneracaoMensal.totalMensalKz,
       descontosKz: descontos,
       valorLiquidoKz,
       estado: "Aprovada",
@@ -259,12 +363,20 @@ export async function acaoProcessarFolhaRemuneracao(dados: {
     },
   });
 
+  await criarEEnviarNotificacao({
+    utilizadorId: professor.utilizadorId,
+    titulo: `Folha de remuneração aprovada`,
+    mensagem: `A sua folha ${codigoFolha} (${mesLimpo}) no valor de ${valorLiquidoKz.toLocaleString("pt-PT")} Kz foi aprovada.`,
+    url: "/portal-professor/remuneracoes",
+    tipo: "remuneracao",
+  }).catch(() => undefined);
+
   revalidatePath("/administracao/financeiro");
   revalidatePath("/portal-professor/remuneracoes");
 
   return {
     sucesso: true,
-    mensagem: `Folha ${codigoFolha} aprovada no valor líquido de ${valorLiquidoKz.toLocaleString("pt-PT")} Kz (${apuramento.totalAulasElegiveis} aulas elegíveis).`,
+    mensagem: `Folha ${codigoFolha} aprovada no valor líquido de ${valorLiquidoKz.toLocaleString("pt-PT")} Kz (${remuneracaoMensal.totalAlunos} alunos activos).`,
     id: folha.id,
   };
 }
@@ -285,6 +397,9 @@ export async function acaoLiquidarFolhaRemuneracao(dados: {
 
   const folha = await baseDados.folhaRemuneracao.findUnique({
     where: { id: dados.folhaId },
+    include: {
+      professor: { select: { utilizadorId: true } },
+    },
   });
 
   if (!folha) {
@@ -301,6 +416,16 @@ export async function acaoLiquidarFolhaRemuneracao(dados: {
       dataLiquidacao: new Date(),
     },
   });
+
+  if (folha.professor?.utilizadorId) {
+    await criarEEnviarNotificacao({
+      utilizadorId: folha.professor.utilizadorId,
+      titulo: `Remuneração liquidada`,
+      mensagem: `A transferência da folha ${folha.codigoFolha} (${folha.valorLiquidoKz.toLocaleString("pt-PT")} Kz) foi efetuada.`,
+      url: "/portal-professor/remuneracoes",
+      tipo: "remuneracao",
+    }).catch(() => undefined);
+  }
 
   revalidatePath("/administracao/financeiro");
   revalidatePath("/portal-professor/remuneracoes");

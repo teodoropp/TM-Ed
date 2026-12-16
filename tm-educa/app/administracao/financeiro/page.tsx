@@ -15,6 +15,8 @@ import { Badge } from "@/componentes/ui/badge";
 import { Botao } from "@/componentes/ui/botao";
 import { AmbienteAdmin } from "@/componentes/admin/ambiente-admin";
 import { CabecalhoPagina } from "@/componentes/admin/cabecalho-pagina";
+import { TabelaMargemProfessor } from "@/componentes/admin/tabela-margem-professor";
+import { obterQuadroFinanceiroAdmin } from "@/modulos/professores/remuneracao";
 import { CartaoKpi } from "@/componentes/admin/cartao-kpi";
 import {
   DollarSign,
@@ -36,6 +38,7 @@ export default async function PaginaFinanceiraAdmin() {
     redirect("/entrar?callbackUrl=/administracao/financeiro");
   }
 
+  const quadroFinanceiro = await obterQuadroFinanceiroAdmin();
   const [resumo, cobrancas, folhas, professores] = await Promise.all([
     obterResumoFinanceiroAdmin(),
     obterTodasCobrancasAdmin(),
@@ -55,6 +58,8 @@ export default async function PaginaFinanceiraAdmin() {
         ]}
         acoes={<ModalProcessarFolha professores={professores} />}
       />
+
+      <TabelaMargemProfessor linhas={quadroFinanceiro} />
 
       {/* Cartões Executivos de Finanças (KPIs Centrais) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

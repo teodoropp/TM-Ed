@@ -178,7 +178,7 @@ export function VisualizadorAgendaProfessor({
     if (estaRealizada) {
       if (modo === "semana") {
         return (
-          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 font-normal rounded-[5px] text-[10px] px-1.5 py-0.5">
+          <Badge className="bg-[#FF2D75]/15 text-[#FF2D75] dark:text-[#FF2D75] border-[#FF2D75]/30 font-normal rounded-[5px] text-[10px] px-1.5 py-0.5">
             <CheckCircle2 className="h-2.5 w-2.5 mr-1 inline" />
             Realizada
           </Badge>
@@ -187,7 +187,7 @@ export function VisualizadorAgendaProfessor({
 
       return (
         <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 font-normal rounded-[5px]">
+          <Badge className="bg-[#FF2D75]/15 text-[#FF2D75] dark:text-[#FF2D75] border-[#FF2D75]/30 font-normal rounded-[5px]">
             <CheckCircle2 className="h-3 w-3 mr-1" />
             Realizada
           </Badge>
@@ -208,10 +208,10 @@ export function VisualizadorAgendaProfessor({
                   encarregadoTelefone: aula.acompanhamento.encarregado.utilizador.telefone,
                 });
               }}
-              className="h-7 px-2.5 rounded-[5px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-300/40 dark:border-emerald-800 text-[11px] font-normal flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-7 px-2.5 rounded-[5px] bg-[#FF2D75]/5 hover:bg-[#FF2D75]/10 text-[#FF2D75] dark:bg-[#FF2D75]/15/40 dark:text-[#FF2D75] border border-[#FF2D75]/40/40 dark:border-[#FF2D75]/40 text-[11px] font-normal flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Mecanismo 2: Validar aula com encarregado via WhatsApp"
             >
-              <MessageSquare className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+              <MessageSquare className="h-3 w-3 text-[#FF2D75] dark:text-[#FF2D75]" />
               <span>Validar c/ Encarregado (Mecanismo 2)</span>
             </button>
           )}
@@ -252,7 +252,7 @@ export function VisualizadorAgendaProfessor({
           modo === "semana"
             ? "px-2 py-0.5 text-[10px]"
             : "h-7 px-3 text-xs"
-        } rounded-[5px] bg-emerald-600 hover:bg-emerald-700 text-white font-normal flex items-center gap-1 shadow-xs transition-colors cursor-pointer`}
+        } rounded-[5px] bg-[#FF2D75] hover:bg-[#e11d62] text-white font-normal flex items-center gap-1 shadow-xs transition-colors cursor-pointer`}
       >
         <FileCheck2 className="h-3 w-3 shrink-0" />
         <span>Sumário</span>
@@ -327,85 +327,110 @@ export function VisualizadorAgendaProfessor({
 
       {/* VISTA 1: SEMANAL */}
       {visualizacao === "semana" && (
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
-          {aulasPorDiaSemana.map(({ dia, aulas: aulasDia }) => {
-            const ehHoje = ehMesmoDia(dia, new Date());
-            return (
-              <div
-                key={dia.toISOString()}
-                className={`flex flex-col rounded-[5px] border transition-all ${
-                  ehHoje
-                    ? "bg-rose-50/40 dark:bg-rose-950/10 border-rose-300/50 dark:border-rose-900/40 shadow-sm"
-                    : "bg-white dark:bg-[#07182E] border-slate-200 dark:border-slate-800"
-                }`}>
-                {/* Cabeçalho do Dia */}
+        <div className="overflow-hidden rounded-[5px] border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#07182E]">
+          {/* Cabeçalho dos dias */}
+          <div className="grid grid-cols-1 border-b border-slate-100 md:grid-cols-7 dark:border-slate-800/80">
+            {diasDaSemana.map((dia, indice) => {
+              const ehHoje = ehMesmoDia(dia, new Date());
+              const fimDeSemana = dia.getDay() === 0 || dia.getDay() === 6;
+              const outroMes = dia.getMonth() !== dataReferencia.getMonth();
+              return (
                 <div
-                  className={`p-3 text-center border-b ${
-                    ehHoje
-                      ? "border-rose-200 dark:border-rose-900/40 bg-rose-500/10"
-                      : "border-slate-100 dark:border-slate-800/80"
-                  } rounded-t-[5px]`}>
-                  <p className="text-xs uppercase tracking-wider font-normal text-slate-500 dark:text-slate-400">
+                  key={`cab-${dia.toISOString()}`}
+                  className={`flex flex-col items-center gap-1 border-slate-100 py-2.5 dark:border-slate-800/80 ${
+                    indice > 0 ? "md:border-l" : ""
+                  } ${fimDeSemana ? "bg-slate-50/60 dark:bg-slate-900/20" : ""}`}
+                >
+                  <span
+                    className={`text-[11px] font-normal uppercase tracking-wide ${
+                      outroMes ? "text-slate-300 dark:text-slate-600" : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  >
                     {NOMES_DIAS_CURTO[dia.getDay()]}
-                  </p>
-                  <p
-                    className={`text-lg font-normal mt-0.5 ${
+                  </span>
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-normal tabular-nums ${
                       ehHoje
-                        ? "text-rose-600 dark:text-rose-400"
-                        : "text-slate-800 dark:text-slate-200"
-                    }`}>
+                        ? "bg-[#FF2D75] text-white"
+                        : outroMes
+                          ? "text-slate-300 dark:text-slate-600"
+                          : "text-slate-800 dark:text-slate-200"
+                    }`}
+                  >
                     {dia.getDate()}
-                  </p>
+                  </span>
                 </div>
+              );
+            })}
+          </div>
 
-                {/* Conteúdo de aulas do dia */}
-                <div className="p-2 space-y-2 flex-1 min-h-[140px]">
-                  {aulasDia.length === 0 ? (
-                    <div className="h-full flex items-center justify-center py-6 text-center text-xs text-slate-400">
-                      Sem aulas
-                    </div>
-                  ) : (
-                    aulasDia.map((aula) => (
+          {/* Conteúdo */}
+          {aulasPorDiaSemana.every(({ aulas: aulasDia }) => aulasDia.length === 0) ? (
+            <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+              <span
+                aria-hidden="true"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
+              >
+                <CalendarIcon className="h-5 w-5" />
+              </span>
+              <p className="mt-3 text-sm font-normal text-slate-900 dark:text-white">
+                Nenhuma aula nesta semana
+              </p>
+              <p className="mt-1 text-xs font-normal text-slate-500 dark:text-slate-400">
+                Avance para a semana seguinte ou consulte as propostas disponíveis.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-7">
+              {aulasPorDiaSemana.map(({ dia, aulas: aulasDia }, indice) => {
+                const fimDeSemana = dia.getDay() === 0 || dia.getDay() === 6;
+                return (
+                  <div
+                    key={dia.toISOString()}
+                    className={`min-h-[150px] space-y-1.5 border-slate-100 p-2 dark:border-slate-800/80 ${
+                      indice > 0 ? "md:border-l" : ""
+                    } ${fimDeSemana ? "bg-slate-50/60 dark:bg-slate-900/20" : ""}`}
+                  >
+                    {aulasDia.map((aula) => (
                       <div
                         key={aula.id}
-                        className="p-2.5 rounded-[5px] bg-slate-50 dark:bg-[#0A192F]/80 border border-slate-200/80 dark:border-slate-700/60 hover:border-emerald-500/50 transition-all text-left space-y-1.5 group">
+                        className="group space-y-1.5 rounded-[5px] border border-slate-200/80 bg-slate-50 p-2.5 text-left transition-all hover:border-[#FF2D75]/50 dark:border-slate-700/60 dark:bg-[#0A192F]/80"
+                      >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-normal text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                          <span className="flex items-center gap-1 font-normal text-[#FF2D75] dark:text-[#FF2D75]">
                             <Clock className="h-3 w-3" />
                             {formatarHora(aula.dataHoraInicio)}
                           </span>
-                          <span className="text-[10px] text-slate-400">
-                            {aula.duracaoMinutos}m
-                          </span>
+                          <span className="text-[10px] text-slate-400">{aula.duracaoMinutos}m</span>
                         </div>
 
                         <div>
-                          <p className="text-xs font-normal text-slate-900 dark:text-white truncate">
+                          <p className="truncate text-xs font-normal text-slate-900 dark:text-white">
                             {aula.acompanhamento.aluno.nomeCompleto}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                             {aula.acompanhamento.disciplina.nome}
                           </p>
                         </div>
 
-                        <div className="pt-1 flex items-center justify-between border-t border-slate-200/60 dark:border-slate-800">
+                        <div className="flex items-center justify-between border-t border-slate-200/60 pt-1 dark:border-slate-800">
                           {renderAcaoEstadoAula(aula, "semana")}
                           {aula.sumario && (
                             <button
                               onClick={() => setAulaParaSumario(aula)}
-                              className="text-[10px] text-emerald-600 hover:underline flex items-center gap-0.5 ml-1"
+                              className="ml-1 flex items-center gap-0.5 text-[10px] text-[#FF2D75] hover:underline"
                               title="Ver sumário">
                               Ver
                             </button>
                           )}
                         </div>
                       </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -432,7 +457,7 @@ export function VisualizadorAgendaProfessor({
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="text-xs font-normal text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-[5px] flex items-center gap-1">
+                          <span className="text-xs font-normal text-[#FF2D75] dark:text-[#FF2D75] bg-[#FF2D75]/10 px-2 py-0.5 rounded-[5px] flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             {formatarHora(aula.dataHoraInicio)} -{" "}
                             {formatarHora(aula.dataHoraFim)} (

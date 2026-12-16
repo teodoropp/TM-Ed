@@ -27,6 +27,7 @@
 .DS_Store
 *.pem
 client_secret_*.json
+conta.json
 /Teomilara/
 
 # debug

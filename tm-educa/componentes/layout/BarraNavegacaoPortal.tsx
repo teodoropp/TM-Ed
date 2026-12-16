@@ -20,7 +20,7 @@ import {
   FileText,
   UserCheck,
   Clock,
-  Sparkles,
+  Award,
   MessageSquare,
 } from "lucide-react";
 
@@ -121,7 +121,7 @@ export function BarraNavegacaoPortal({
           className="flex space-x-1 sm:space-x-2 overflow-x-auto py-2.5 no-scrollbar scroll-smooth"
         >
           {itens.map((item) => {
-            const Icone = MAPA_ICONES[item.icone] || Sparkles;
+            const Icone = MAPA_ICONES[item.icone] || Award;
             const estaAtivo = item.exato
               ? pathname === item.href
               : pathname === item.href ||

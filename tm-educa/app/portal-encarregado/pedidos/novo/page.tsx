@@ -42,7 +42,7 @@ export default async function PaginaNovoPedido() {
   );
 
   return (
-    <div className="container mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container mx-auto max-w-7xl space-y-5 px-0 py-0 lg:px-8 lg:py-8">
       <CabecalhoPaginaPais
         titulo="Solicitar Acompanhamento Escolar"
         descricao="Preencha os detalhes pedagógicos e de logística para encontrarmos o explicador credenciado ideal. A proposta chega em menos de 24 horas úteis."

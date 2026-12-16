@@ -1,10 +1,15 @@
 "use server";
 
 import { baseDados } from "@/servicos/base-dados";
+import { criarEEnviarNotificacao } from "@/servicos/notificacoes-push";
 import { obterSessao } from "@/modulos/autenticacao/sessao";
 import { obterPrecoPorAnoEDuracao, obterRemuneracaoPorAnoEDuracao } from "@/modulos/precos/consultas";
 import { calcularEstimativaMensal } from "@/regras/calculo-preco";
 import { validarTransicaoEstado } from "@/regras/maquina-estados-pedido";
+import {
+  calcularImpactoDeAtribuicao,
+  recalcularRemuneracaoProfessor,
+} from "@/modulos/professores/remuneracao";
 import {
   EstadoPedido,
   EstadoPropostaMatching,
@@ -12,6 +17,7 @@ import {
   EstadoAula,
   ModalidadeAula,
   ObjetivoPedagogico,
+  MotivoAlteracaoRemuneracao,
 } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
@@ -260,9 +266,16 @@ export async function acaoEnviarPropostaMatching(
     return { sucesso: false, mensagem: "Pedido não encontrado." };
   }
 
-  // Buscar remuneração de professor correspondente
+  // Buscar remuneração de professor correspondente (histórico, por aula)
   const remunItem = await obterRemuneracaoPorAnoEDuracao(pedido.anoEscolarId, pedido.duracaoMinutos);
   const remuneracaoPorAulaKz = remunItem ? remunItem.remuneracaoPorAulaKz : 0;
+
+  // Modelo progressivo: o que esta atribuição acrescenta à remuneração mensal do professor.
+  const impacto = await calcularImpactoDeAtribuicao(
+    professorId,
+    pedido.alunoId,
+    pedido.estimativaMensalKz
+  );
 
   try {
     await baseDados.$transaction(async (tx) => {
@@ -276,6 +289,9 @@ export async function acaoEnviarPropostaMatching(
           professorId,
           pontuacaoMatching,
           remuneracaoPorAulaKz,
+          remuneracaoMensalKz: impacto.aumentoMensalKz,
+          aumentoMensalKz: impacto.aumentoMensalKz,
+          remuneracaoMensalPrevistaKz: impacto.novaRemuneracaoMensalKz,
           estado: EstadoPropostaMatching.Pendente,
           expiraEm,
         },
@@ -301,8 +317,24 @@ export async function acaoEnviarPropostaMatching(
       });
     });
 
+    // Notificar o explicador no telemóvel sobre a nova proposta recebida
+    const professorDestino = await baseDados.perfilProfessor.findUnique({
+      where: { id: professorId },
+      select: { utilizadorId: true },
+    });
+    if (professorDestino?.utilizadorId) {
+      await criarEEnviarNotificacao({
+        utilizadorId: professorDestino.utilizadorId,
+        titulo: "Nova proposta de acompanhamento",
+        mensagem: `Recebeu uma proposta com ${pontuacaoMatching}% de compatibilidade. Aceda ao portal para responder.`,
+        url: "/portal-professor/propostas",
+        tipo: "proposta",
+      }).catch(() => undefined);
+    }
+
     revalidatePath(`/administracao/pedidos/${pedidoId}`);
     revalidatePath(`/portal-professor/pedidos`);
+    revalidatePath(`/portal-professor/propostas`);
 
     return { sucesso: true, mensagem: "Proposta enviada ao professor com sucesso!" };
   } catch (erro) {
@@ -457,6 +489,7 @@ export async function acaoResponderPropostaMatching(
               horarioPreferencial: proposta.pedido.horarioPreferencial,
               precoPorAulaKz: proposta.pedido.precoUnitarioKz,
               remuneracaoPorAulaKz: proposta.remuneracaoPorAulaKz,
+              remuneracaoMensalKz: proposta.remuneracaoMensalKz,
               estimativaMensalKz: proposta.pedido.estimativaMensalKz,
               estado: EstadoAcompanhamento.Activo,
               municipio: proposta.pedido.municipio,
@@ -489,6 +522,15 @@ export async function acaoResponderPropostaMatching(
               },
             });
           }
+
+          // Modelo progressivo: reparte 60% / 30% pelos alunos activos e regista a alteração.
+          await recalcularRemuneracaoProfessor(tx, perfil.id, {
+            motivo: MotivoAlteracaoRemuneracao.NovaAtribuicao,
+            alunoId: proposta.pedido.alunoId,
+            acompanhamentoId: acomp.id,
+            descricao: "Nova atribuição aceite pelo explicador.",
+            registadoPorId: sessao.utilizadorId,
+          });
         }
       } else {
         await tx.propostaMatching.update({

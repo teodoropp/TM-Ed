@@ -26,8 +26,10 @@ import {
   Moon,
   FileSignature,
   FolderArchive,
+  Lock,
   type LucideIcon,
 } from "lucide-react";
+import { notificarFuncionalidadeBloqueada } from "@/componentes/onboarding/GuiaOnboardingPortal";
 import {
   GRUPOS_NAVEGACAO_PAIS,
   type NomeIconePais,
@@ -63,6 +65,8 @@ interface MenuLateralPaisProps {
   contadores?: Partial<Record<ChaveContadorPais, number>>;
   /** Acção de terminar sessão (server action). */
   aoTerminarSessao?: () => void | Promise<void>;
+  /** Bloqueia outras funcionalidades até o perfil estar completo. */
+  perfilBloqueado?: boolean;
 }
 
 export function MenuLateralPais({
@@ -71,6 +75,7 @@ export function MenuLateralPais({
   grupos = GRUPOS_NAVEGACAO_PAIS,
   contadores = {},
   aoTerminarSessao,
+  perfilBloqueado = false,
 }: MenuLateralPaisProps) {
   const pathname = usePathname();
   const { tema, definirTema, montado } = useTema();
@@ -150,7 +155,7 @@ export function MenuLateralPais({
         )}
       >
         <Link
-          href="/portal-encarregado"
+          href={perfilBloqueado ? "/portal-encarregado/perfil" : "/portal-encarregado"}
           aria-label="Portal dos Pais"
           className="shrink-0 transition-transform duration-200 hover:scale-102"
         >
@@ -212,11 +217,47 @@ export function MenuLateralPais({
                 const contador = item.contador
                   ? (contadores[item.contador] ?? 0)
                   : 0;
+                const ehPerfil = item.href === "/portal-encarregado/perfil";
+                const bloqueado = perfilBloqueado && !ehPerfil;
+
+                if (bloqueado) {
+                  return (
+                    <li key={item.href}>
+                      <button
+                        type="button"
+                        onClick={() => notificarFuncionalidadeBloqueada(item.rotulo)}
+                        title="Complete primeiro o seu perfil para desbloquear"
+                        aria-disabled="true"
+                        className={cn(
+                          classeItem,
+                          "w-full text-left opacity-45 cursor-not-allowed text-slate-500 dark:text-slate-500 hover:bg-slate-100/40 dark:hover:bg-slate-800/30"
+                        )}
+                      >
+                        <Icone className="h-[18px] w-[18px] shrink-0 text-slate-400 dark:text-slate-600" />
+                        <span
+                          className={cn(
+                            "min-w-0 flex-1 truncate",
+                            recolhido && "lg:hidden"
+                          )}
+                        >
+                          {item.rotulo}
+                        </span>
+                        <Lock
+                          className={cn(
+                            "ml-auto h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-600",
+                            recolhido && "lg:hidden"
+                          )}
+                        />
+                      </button>
+                    </li>
+                  );
+                }
 
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      data-onboarding-menu-perfil={ehPerfil ? "true" : undefined}
                       onClick={() => setMenuAberto(false)}
                       title={recolhido ? item.rotulo : undefined}
                       aria-current={ativo ? "page" : undefined}
@@ -224,7 +265,8 @@ export function MenuLateralPais({
                         classeItem,
                         ativo
                           ? "bg-gradient-to-r from-[#FF2D75]/15 to-[#FF2D75]/5 text-[#FF2D75] font-semibold shadow-xs"
-                          : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
+                          : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white",
+                        perfilBloqueado && ehPerfil && "ring-1 ring-[#FF2D75]/60 bg-[#FF2D75]/10"
                       )}
                     >
                       {/* Barra lateral sutil no item activo */}
@@ -250,7 +292,16 @@ export function MenuLateralPais({
                         {item.rotulo}
                       </span>
 
-                      {contador > 0 && (
+                      {perfilBloqueado && ehPerfil ? (
+                        <span
+                          className={cn(
+                            "ml-auto rounded-full bg-[#FF2D75] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white animate-pulse",
+                            recolhido && "lg:hidden"
+                          )}
+                        >
+                          Completar
+                        </span>
+                      ) : contador > 0 ? (
                         <span
                           className={cn(
                             "ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-tight animate-pulse",
@@ -261,7 +312,7 @@ export function MenuLateralPais({
                         >
                           {contador}
                         </span>
-                      )}
+                      ) : null}
                     </Link>
                   </li>
                 );

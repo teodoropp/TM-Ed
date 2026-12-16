@@ -131,6 +131,13 @@ enum EstadoFolhaRemuneracao {
   Cancelada
 }
 
+enum MotivoAlteracaoRemuneracao {
+  NovaAtribuicao
+  RemocaoAluno
+  Reordenacao
+  AjusteAdministrativo
+}
+
 enum TipoOcorrencia {
   Falta
   Reclamacao
@@ -186,6 +193,7 @@ model PerfilEncarregado {
   bairro       String?
   endereco     String?
   profissao    String?
+  fotoUrl      String?     @map("foto_url") @db.Text
   criadoEm     DateTime    @default(now()) @map("criado_em")
 
   alunos          Aluno[]
@@ -226,6 +234,8 @@ model PerfilProfessor {
   utilizadorId      String          @unique @map("utilizador_id")
   utilizador        Utilizador      @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
   fotoUrl           String?         @map("foto_url")
+  biNumero          String?         @map("bi_numero")
+  biAnexoUrl        String?         @map("bi_anexo_url") @db.Text
   biografia         String?
   formacaoAcademica String?         @map("formacao_academica")
   anosExperiencia   Int             @default(0) @map("anos_experiencia")
@@ -243,6 +253,7 @@ model PerfilProfessor {
   acompanhamentos       AcompanhamentoServico[]
   folhasRemuneracao     FolhaRemuneracao[]
   avaliacoesRecebidas   AvaliacaoProfessor[]
+  historicoRemuneracao  HistoricoRemuneracaoProfessor[]
 
   @@map("perfis_professores")
 }
@@ -426,6 +437,9 @@ model PropostaMatching {
   professor           PerfilProfessor        @relation(fields: [professorId], references: [id], onDelete: Cascade)
   pontuacaoMatching   Int                    @default(0) @map("pontuacao_matching") // 0 a 100
   remuneracaoPorAulaKz Int                   @map("remuneracao_por_aula_kz")
+  remuneracaoMensalKz Int                    @default(0) @map("remuneracao_mensal_kz")
+  aumentoMensalKz     Int                    @default(0) @map("aumento_mensal_kz")
+  remuneracaoMensalPrevistaKz Int            @default(0) @map("remuneracao_mensal_prevista_kz")
   estado              EstadoPropostaMatching @default(Pendente)
   motivoRecusa        String?                @map("motivo_recusa") @db.Text
   expiraEm            DateTime?              @map("expira_em")
@@ -503,6 +517,9 @@ model AcompanhamentoServico {
   horarioPreferencial String               @map("horario_preferencial") // Ex: "15:00 - 16:30"
   precoPorAulaKz      Int                  @map("preco_por_aula_kz")
   remuneracaoPorAulaKz Int                 @map("remuneracao_por_aula_kz")
+  remuneracaoMensalKz Int                  @default(0) @map("remuneracao_mensal_kz")
+  percentagemRemuneracao Int               @default(0) @map("percentagem_remuneracao")
+  ordemAlunoProfessor Int                  @default(0) @map("ordem_aluno_professor")
   estimativaMensalKz  Int                  @map("estimativa_mensal_kz")
   estado              EstadoAcompanhamento @default(Activo)
   dataInicio          DateTime             @default(now()) @map("data_inicio")
@@ -595,6 +612,7 @@ model FolhaRemuneracao {
   professor                PerfilProfessor        @relation(fields: [professorId], references: [id], onDelete: Cascade)
   mesReferencia            String                 @map("mes_referencia") // ex: "Outubro 2026"
   totalAulasElegiveis      Int                    @default(0) @map("total_aulas_elegiveis")
+  totalAlunosActivos       Int                    @default(0) @map("total_alunos_activos")
   valorBrutoKz             Int                    @default(0) @map("valor_bruto_kz")
   descontosKz              Int                    @default(0) @map("descontos_kz")
   valorLiquidoKz           Int                    @default(0) @map("valor_liquido_kz")
@@ -608,6 +626,25 @@ model FolhaRemuneracao {
   atualizadoEm             DateTime               @updatedAt @map("atualizado_em")
 
   @@map("folhas_remuneracoes")
+}
+
+model HistoricoRemuneracaoProfessor {
+  id                     String                     @id @default(uuid())
+  professorId            String                     @map("professor_id")
+  professor              PerfilProfessor            @relation(fields: [professorId], references: [id], onDelete: Cascade)
+  alunoId                String?                    @map("aluno_id")
+  acompanhamentoId       String?                    @map("acompanhamento_id")
+  motivo                 MotivoAlteracaoRemuneracao
+  remuneracaoAnteriorKz  Int                        @default(0) @map("remuneracao_anterior_kz")
+  variacaoKz             Int                        @default(0) @map("variacao_kz")
+  remuneracaoNovaKz      Int                        @default(0) @map("remuneracao_nova_kz")
+  percentagemAplicada    Int?                       @map("percentagem_aplicada")
+  descricao              String?                    @db.Text
+  registadoPorId         String?                    @map("registado_por_id")
+  criadoEm               DateTime                   @default(now()) @map("criado_em")
+
+  @@index([professorId, criadoEm])
+  @@map("historicos_remuneracoes_professores")
 }
 
 // ==========================================

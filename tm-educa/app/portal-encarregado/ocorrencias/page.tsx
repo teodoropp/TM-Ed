@@ -37,7 +37,7 @@ export default async function PaginaOcorrenciasEncarregado() {
   }));
 
   return (
-    <div className="container mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container mx-auto max-w-5xl space-y-5 px-0 py-0 lg:space-y-6 lg:px-8 lg:py-8">
       <CabecalhoPaginaPais
         titulo="Ocorrências e Suporte"
         descricao="Comunique formalmente faltas, incidentes ou contestações directamente à equipa gestora da TM-Educa."

@@ -125,7 +125,7 @@ export function VisualizadorRemuneracoesProfessor({
           <CartaoConteudo className="p-5">
             <div className="flex items-center justify-between text-slate-500 text-xs">
               <span>Total Liquidado</span>
-              <div className="h-8 w-8 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <div className="h-8 w-8 rounded-xl bg-[#FF2D75]/10 flex items-center justify-center text-[#FF2D75] dark:text-[#FF2D75]">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
             </div>
@@ -240,7 +240,7 @@ export function VisualizadorRemuneracoesProfessor({
                           Folha de {folha.mesReferencia}
                         </h4>
                         {ehPaga ? (
-                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 font-normal">
+                          <Badge className="bg-[#FF2D75]/15 text-[#FF2D75] dark:text-[#FF2D75] border-[#FF2D75]/30 font-normal">
                             <CheckCircle2 className="h-3 w-3 mr-1" />
                             Liquidada
                           </Badge>
@@ -319,10 +319,10 @@ export function VisualizadorRemuneracoesProfessor({
                     </div>
 
                     <div className="text-right">
-                      <span className="text-sm font-normal text-emerald-600 dark:text-emerald-400 block">
+                      <span className="text-sm font-normal text-[#FF2D75] dark:text-[#FF2D75] block">
                         +{formatarKz(aula.remuneracaoPagaKz)}
                       </span>
-                      <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-none text-[10px] font-normal">
+                      <Badge className="bg-[#FF2D75]/10 text-[#FF2D75] dark:text-[#FF2D75] border-none text-[10px] font-normal">
                         Creditado
                       </Badge>
                     </div>

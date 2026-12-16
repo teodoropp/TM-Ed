@@ -38,7 +38,7 @@ export default async function PaginaDocumentosEncarregado() {
   const estadoContrato = await obterEstadoContratualEncarregado();
 
   return (
-    <div className="container mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container mx-auto max-w-5xl space-y-5 px-0 py-0 lg:space-y-6 lg:px-8 lg:py-8">
       <CabecalhoPaginaPais
         titulo="Os Meus Documentos"
         descricao="Aceda aos seus contratos homologados, termos legais assinados e documentos institucionais da TM-Educa."
@@ -51,7 +51,7 @@ export default async function PaginaDocumentosEncarregado() {
           <CartaoConteudo className="p-5 space-y-4">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-xl bg-[#FF2D75]/10 text-[#FF2D75] flex items-center justify-center">
                   <FileSignatureIcon className="h-5 w-5" />
                 </div>
                 <div>

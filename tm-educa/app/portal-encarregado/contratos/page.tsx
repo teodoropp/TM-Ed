@@ -29,7 +29,7 @@ export default async function PaginaContratoEncarregado() {
   }
 
   return (
-    <div className="container mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container mx-auto max-w-5xl space-y-5 px-0 py-0 lg:space-y-6 lg:px-8 lg:py-8">
       <CabecalhoPaginaPais
         titulo="Contrato de Prestação de Serviços Educativos"
         descricao="Consulte as cláusulas oficiais da Teomilara, anexe a cópia do seu Bilhete de Identidade e formalize a assinatura digital."

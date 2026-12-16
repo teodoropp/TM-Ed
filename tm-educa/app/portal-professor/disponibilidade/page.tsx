@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { redirect } from "next/navigation";
-import { Clock, Info, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
+import { Clock, Info, CheckCircle2, ShieldCheck, Award } from "lucide-react";
 import { obterUtilizadorAutenticado } from "@/modulos/autenticacao/consultas";
 import { obterPerfilProfessorLogado } from "@/modulos/professores/consultas";
 import { CabecalhoPaginaProfessor } from "@/componentes/professores/CabecalhoPaginaProfessor";
@@ -44,7 +44,7 @@ export default async function PaginaDisponibilidadeProfessor() {
         <Cartao className="rounded-[5px] border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07182E] shadow-sm">
           <CartaoConteudo className="p-4 space-y-2">
             <div className="flex items-center gap-2 text-rose-500 text-xs font-normal">
-              <Sparkles className="h-4 w-4" />
+              <Award className="h-4 w-4" />
               <span>Prioridade na Atribuição</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -55,7 +55,7 @@ export default async function PaginaDisponibilidadeProfessor() {
 
         <Cartao className="rounded-[5px] border-slate-200 dark:border-slate-800 bg-white dark:bg-[#07182E] shadow-sm">
           <CartaoConteudo className="p-4 space-y-2">
-            <div className="flex items-center gap-2 text-emerald-500 text-xs font-normal">
+            <div className="flex items-center gap-2 text-[#FF2D75] text-xs font-normal">
               <CheckCircle2 className="h-4 w-4" />
               <span>Turnos Mais Solicitados</span>
             </div>

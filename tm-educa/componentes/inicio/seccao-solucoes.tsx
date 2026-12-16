@@ -14,7 +14,6 @@ import {
   GraduationCap,
   Users,
   Target,
-  Sparkles,
   ShieldCheck,
   CalendarCheck,
   ChevronLeft,

@@ -150,119 +150,61 @@ export function VisualizadorAulasProfessor({ aulas }: VisualizadorAulasProps) {
 
   return (
     <div className="space-y-6 portal-tipografia">
-      {/* Cards de Métricas Rápidas */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div
-          onClick={() => setAbaAtiva("todas")}
-          className={`p-4 rounded-[5px] border cursor-pointer transition-all ${
-            abaAtiva === "todas"
-              ? "bg-slate-900 text-white dark:bg-[#0A192F] dark:border-rose-500/40 shadow-sm"
-              : "bg-white dark:bg-[#07182E] border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"
-          }`}
-        >
-          <p className="text-xs font-normal opacity-80">Todas as Aulas</p>
-          <p className="text-2xl font-normal mt-1">{contadores.total}</p>
-        </div>
-
-        <div
-          onClick={() => setAbaAtiva("pendentes")}
-          className={`p-4 rounded-[5px] border cursor-pointer transition-all ${
-            abaAtiva === "pendentes"
-              ? "bg-amber-500 text-white shadow-sm"
-              : "bg-white dark:bg-[#07182E] border-slate-200 dark:border-slate-800 text-amber-600 dark:text-amber-400"
-          }`}
-        >
-          <p className="text-xs font-normal opacity-90 flex items-center gap-1">
-            <AlertCircle className="h-3.5 w-3.5" />
-            Pendentes de Sumário
-          </p>
-          <p className="text-2xl font-normal mt-1">{contadores.pendentes}</p>
-        </div>
-
-        <div
-          onClick={() => setAbaAtiva("realizadas")}
-          className={`p-4 rounded-[5px] border cursor-pointer transition-all ${
-            abaAtiva === "realizadas"
-              ? "bg-emerald-600 text-white shadow-sm"
-              : "bg-white dark:bg-[#07182E] border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400"
-          }`}
-        >
-          <p className="text-xs font-normal opacity-90 flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Realizadas
-          </p>
-          <p className="text-2xl font-normal mt-1">{contadores.realizadas}</p>
-        </div>
-
-        <div
-          onClick={() => setAbaAtiva("agendadas")}
-          className={`p-4 rounded-[5px] border cursor-pointer transition-all ${
-            abaAtiva === "agendadas"
-              ? "bg-sky-600 text-white shadow-sm"
-              : "bg-white dark:bg-[#07182E] border-slate-200 dark:border-slate-800 text-sky-600 dark:text-sky-400"
-          }`}
-        >
-          <p className="text-xs font-normal opacity-90 flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" />
-            Por Realizar
-          </p>
-          <p className="text-2xl font-normal mt-1">{contadores.agendadas}</p>
-        </div>
+      {/* Contadores, que são também o filtro */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {([
+          { chave: "todas" as const, rotulo: "Todas as aulas", valor: contadores.total, Icone: BookOpen, ponto: "bg-slate-400" },
+          { chave: "pendentes" as const, rotulo: "Pendentes de sumário", valor: contadores.pendentes, Icone: AlertCircle, ponto: "bg-amber-500" },
+          { chave: "realizadas" as const, rotulo: "Realizadas", valor: contadores.realizadas, Icone: CheckCircle2, ponto: "bg-emerald-500" },
+          { chave: "agendadas" as const, rotulo: "Por realizar", valor: contadores.agendadas, Icone: Clock, ponto: "bg-sky-500" },
+        ]).map(({ chave, rotulo, valor, Icone, ponto }) => {
+          const ativo = abaAtiva === chave;
+          return (
+            <button
+              key={chave}
+              type="button"
+              onClick={() => setAbaAtiva(chave)}
+              aria-pressed={ativo}
+              className={`flex items-center gap-3 rounded-[5px] border bg-white p-3.5 text-left transition-all dark:bg-[#07182E] ${
+                ativo
+                  ? "border-[#FF2D75] ring-1 ring-[#FF2D75]/25"
+                  : "border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                  ativo
+                    ? "bg-[#FF2D75]/10 text-[#FF2D75]"
+                    : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                }`}
+              >
+                <Icone className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${ponto}`} />
+                  <span className="truncate text-xs font-normal text-slate-500 dark:text-slate-400">{rotulo}</span>
+                </span>
+                <span className="mt-0.5 block text-xl font-normal tabular-nums text-slate-900 dark:text-white">
+                  {valor}
+                </span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Barra de Filtro e Busca */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#07182E] p-3 rounded-[5px] border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+      {/* Pesquisa */}
+      <div className="rounded-[5px] border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#07182E]">
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
             value={pesquisa}
             onChange={(e) => setPesquisa(e.target.value)}
             placeholder="Pesquisar por aluno, disciplina ou sumário..."
-            className="pl-9 h-10 rounded-[5px] border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0A192F] text-xs font-normal"
+            className="h-10 rounded-[5px] border-slate-200 bg-slate-50 pl-9 text-xs font-normal dark:border-slate-700 dark:bg-[#0A192F]"
           />
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          <button
-            onClick={() => setAbaAtiva("todas")}
-            className={`px-3 py-1.5 rounded-[5px] text-xs font-normal whitespace-nowrap transition-all ${
-              abaAtiva === "todas"
-                ? "bg-slate-900 text-white dark:bg-rose-600"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
-            }`}
-          >
-            Todas ({contadores.total})
-          </button>
-          <button
-            onClick={() => setAbaAtiva("pendentes")}
-            className={`px-3 py-1.5 rounded-[5px] text-xs font-normal whitespace-nowrap transition-all ${
-              abaAtiva === "pendentes"
-                ? "bg-amber-500 text-white"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
-            }`}
-          >
-            Pendentes ({contadores.pendentes})
-          </button>
-          <button
-            onClick={() => setAbaAtiva("realizadas")}
-            className={`px-3 py-1.5 rounded-[5px] text-xs font-normal whitespace-nowrap transition-all ${
-              abaAtiva === "realizadas"
-                ? "bg-emerald-600 text-white"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
-            }`}
-          >
-            Realizadas ({contadores.realizadas})
-          </button>
-          <button
-            onClick={() => setAbaAtiva("agendadas")}
-            className={`px-3 py-1.5 rounded-[5px] text-xs font-normal whitespace-nowrap transition-all ${
-              abaAtiva === "agendadas"
-                ? "bg-sky-600 text-white"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
-            }`}
-          >
-            Por Realizar ({contadores.agendadas})
-          </button>
         </div>
       </div>
 
@@ -339,7 +281,7 @@ export function VisualizadorAulasProfessor({ aulas }: VisualizadorAulasProps) {
                               : aula.acompanhamento.municipio || "Domicílio"}
                           </span>
                           <span>•</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-normal">
+                          <span className="text-[#FF2D75] dark:text-[#FF2D75] font-normal">
                             Remuneração: {formatarKz(aula.remuneracaoPagaKz)}
                           </span>
                         </div>
@@ -350,7 +292,7 @@ export function VisualizadorAulasProfessor({ aulas }: VisualizadorAulasProps) {
                     <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
                       {estaRealizada ? (
                         <>
-                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 font-normal rounded-[5px] flex items-center gap-1">
+                          <Badge className="bg-[#FF2D75]/15 text-[#FF2D75] dark:text-[#FF2D75] border-[#FF2D75]/30 font-normal rounded-[5px] flex items-center gap-1">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Realizada
                           </Badge>
@@ -369,10 +311,10 @@ export function VisualizadorAulasProfessor({ aulas }: VisualizadorAulasProps) {
                                   encarregadoTelefone: aula.acompanhamento.encarregado.utilizador.telefone,
                                 });
                               }}
-                              className="h-7 px-2.5 rounded-[5px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-300/40 dark:border-emerald-800 text-[11px] font-normal flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="h-7 px-2.5 rounded-[5px] bg-[#FF2D75]/5 hover:bg-[#FF2D75]/10 text-[#FF2D75] dark:bg-[#FF2D75]/15/40 dark:text-[#FF2D75] border border-[#FF2D75]/40/40 dark:border-[#FF2D75]/40 text-[11px] font-normal flex items-center gap-1.5 transition-colors cursor-pointer"
                               title="Mecanismo 2: Notificar e validar aula com encarregado via WhatsApp"
                             >
-                              <MessageSquare className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                              <MessageSquare className="h-3 w-3 text-[#FF2D75] dark:text-[#FF2D75]" />
                               <span>Validar c/ Encarregado (Mecanismo 2)</span>
                             </button>
                           )}
@@ -397,7 +339,7 @@ export function VisualizadorAulasProfessor({ aulas }: VisualizadorAulasProps) {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => setAulaParaSumario(aula)}
-                            className="h-7 px-3 rounded-[5px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-normal flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                            className="h-7 px-3 rounded-[5px] bg-[#FF2D75] hover:bg-[#e11d62] text-white text-xs font-normal flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                           >
                             <FileCheck2 className="h-3.5 w-3.5" />
                             <span>Registar Sumário</span>

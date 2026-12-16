@@ -171,7 +171,8 @@ async function enviarViaSmtpNativo(
         });
       }
 
-      socket.on("error", () => {
+      socket.on("error", (erro) => {
+        console.warn("[TM-Educa Email SMTP] Erro de ligação:", erro?.message || erro);
         clearTimeout(timeout);
         finalizar(false);
       });
@@ -277,15 +278,19 @@ export async function enviarEmailBoasVindas(dados: {
 
   const ehProfessor = dados.funcao === "PROFESSOR";
   const linkPortal = ehProfessor
-    ? `${urlBase}/portal-professor`
-    : `${urlBase}/portal-encarregado`;
-  const nomePortal = ehProfessor ? "Portal do Professor" : "Portal dos Pais";
+    ? `${urlBase}/portal-professor/perfil?onboarding=1`
+    : `${urlBase}/portal-encarregado/perfil?onboarding=1`;
+  const nomePortal = ehProfessor ? "Completar Perfil do Professor" : "Completar Perfil dos Pais";
 
-  const assunto = `Boas-vindas à TM-Educa, ${primeiroNome}! O futuro da educação constrói-se em conjunto`;
+  const assunto = `Boas-vindas à TM-Educa, ${primeiroNome}! Complete o seu perfil para começar`;
 
   const textoAcompanhamento = ehProfessor
     ? "Através da TM-Educa, terá a oportunidade de partilhar o seu saber com excelência, acompanhar de perto o progresso dos seus alunos, gerir a sua agenda e participar ativamente na transformação educativa da comunidade."
     : "Através da TM-Educa, terá a oportunidade de acompanhar mais de perto a jornada escolar do seu educando, manter-se informado e participar de forma mais ativa no seu desenvolvimento académico.";
+
+  const textoPrimeiroPasso = ehProfessor
+    ? "Primeiro passo obrigatório: aceda ao seu perfil profissional e preencha o seu contacto, formação académica, apresentação, disciplinas habilitadas e zonas de atendimento para desbloquear todas as funcionalidades do portal."
+    : "Primeiro passo obrigatório: aceda ao seu perfil e preencha o seu contacto, profissão e morada completa para desbloquear todas as funcionalidades do portal dos pais.";
 
   const html = `
     <!DOCTYPE html>
@@ -363,6 +368,13 @@ export async function enviarEmailBoasVindas(dados: {
                     </p>
                   </div>
 
+                  <!-- PRIMEIRO PASSO OBRIGATÓRIO -->
+                  <div style="background-color: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 8px; padding: 16px 20px; margin: 20px 0;">
+                    <p style="margin: 0; font-size: 13.5px; line-height: 1.6; color: #0C4A6E;">
+                      <strong>Configure a sua conta:</strong> ${textoPrimeiroPasso}
+                    </p>
+                  </div>
+
                   <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: #334155;">
                     <strong style="color: #0A192F;">O seu envolvimento faz a diferença.</strong> Cada passo acompanhado, cada conquista reconhecida e cada desafio partilhado contribuem para uma educação mais próxima e participativa.
                   </p>
@@ -375,7 +387,7 @@ export async function enviarEmailBoasVindas(dados: {
                   <!-- BOTÃO DE AÇÃO PRINCIPAL COM O ROSA TM-EDUCA -->
                   <div style="text-align: center; margin: 34px 0 28px 0;">
                     <a href="${linkPortal}" style="display: inline-block; background: linear-gradient(135deg, #FF2D75 0%, #E11D48 100%); color: #FFFFFF; text-decoration: none; padding: 14px 34px; border-radius: 8px; font-size: 13.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; box-shadow: 0 4px 14px rgba(255, 45, 117, 0.35);">
-                      Aceder ao ${nomePortal}
+                      ${nomePortal}
                     </a>
                   </div>
 

@@ -25,7 +25,7 @@ import {
   School,
   BookOpen,
   Target,
-  Sparkles,
+  Award,
   Info,
   X,
   UserCheck,
@@ -35,6 +35,12 @@ export interface ItemPropostaProfessor {
   id: string;
   pontuacaoMatching: number;
   remuneracaoPorAulaKz: number;
+  /** Remuneração mensal do professor antes desta atribuição. */
+  remuneracaoActualKz: number;
+  /** Quanto esta atribuição acrescenta por mês. */
+  aumentoMensalKz: number;
+  /** Remuneração mensal total se aceitar. */
+  remuneracaoMensalPrevistaKz: number;
   estado: string;
   motivoRecusa?: string | null;
   expiraEm?: Date | null;
@@ -149,7 +155,7 @@ export function CartaoPropostaProfessor({ proposta }: PropsCartaoPropostaProfess
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="space-y-1 p-2.5 rounded-[5px] bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800/60">
               <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1 font-normal">
-                <Sparkles className="w-3.5 h-3.5 text-rose-500" /> Modalidade
+                <Award className="w-3.5 h-3.5 text-rose-500" /> Modalidade
               </span>
               <p className="font-normal text-slate-900 dark:text-white">
                 {ped.modalidade === "Domicilio" ? "Presencial (Domicílio)" : ped.modalidade}
@@ -175,10 +181,10 @@ export function CartaoPropostaProfessor({ proposta }: PropsCartaoPropostaProfess
             </div>
 
             <div className="space-y-1 p-2.5 rounded-[5px] bg-emerald-500/5 dark:bg-emerald-950/20 border border-emerald-500/20">
-              <span className="text-emerald-700 dark:text-emerald-400 font-normal">Sua Remuneração</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-normal">Aumento na sua remuneração</span>
               <p className="font-normal text-emerald-600 dark:text-emerald-400 text-sm">
-                {formatarKz(proposta.remuneracaoPorAulaKz)}{" "}
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">/ aula</span>
+                +{formatarKz(proposta.aumentoMensalKz)}{" "}
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">/ mês</span>
               </p>
             </div>
           </div>
@@ -436,10 +442,16 @@ export function CartaoPropostaProfessor({ proposta }: PropsCartaoPropostaProfess
                 </div>
                 <div className="sm:text-right">
                   <span className="text-emerald-700 dark:text-emerald-400 block font-normal">
-                    Remuneração por Aula
+                    A sua remuneração
                   </span>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Actual: {formatarKz(proposta.remuneracaoActualKz)} / mês
+                  </p>
                   <p className="text-base font-normal text-emerald-600 dark:text-emerald-400">
-                    {formatarKz(proposta.remuneracaoPorAulaKz)} <span className="text-xs text-slate-500 font-normal">/ aula</span>
+                    +{formatarKz(proposta.aumentoMensalKz)} <span className="text-xs text-slate-500 font-normal">/ mês</span>
+                  </p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    Nova remuneração: {formatarKz(proposta.remuneracaoMensalPrevistaKz)} / mês
                   </p>
                 </div>
               </div>

@@ -16,6 +16,8 @@ export async function obterUtilizadorAutenticado() {
         perfilProfessor: {
           include: {
             disponibilidades: true,
+            disciplinasLecionadas: { select: { id: true, disciplinaId: true } },
+            zonasAtendimento: { select: { id: true, municipio: true } },
           },
         },
         perfilAdmin: true,

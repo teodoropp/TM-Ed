@@ -7,8 +7,10 @@ import {
   validarSubmissaoSumario,
   TipoResponsavelCancelamento,
 } from "@/regras/politica-cancelamento-reposicao";
-import { EstadoAula } from "@prisma/client";
+import { EstadoAula, MotivoAlteracaoRemuneracao } from "@prisma/client";
+import { recalcularRemuneracaoProfessor } from "@/modulos/professores/remuneracao";
 import { revalidatePath } from "next/cache";
+import { criarEEnviarNotificacao } from "@/servicos/notificacoes-push";
 
 export interface RespostaAcaoAula {
   sucesso: boolean;
@@ -129,6 +131,31 @@ export async function acaoRegistarSumarioEPresenca(dados: {
       });
     }
   });
+
+  // Notificar o encarregado no telemóvel sobre o registo da sessão
+  try {
+    const encarregado = await baseDados.perfilEncarregado.findUnique({
+      where: { id: aula.acompanhamento.encarregadoId },
+      select: { utilizadorId: true },
+    });
+    if (encarregado?.utilizadorId) {
+      await criarEEnviarNotificacao({
+        utilizadorId: encarregado.utilizadorId,
+        titulo:
+          dados.estado === "Realizada"
+            ? `Sessão ${aula.numeroSessao} registada`
+            : `Atualização da sessão ${aula.numeroSessao}`,
+        mensagem:
+          dados.sumario?.trim()
+            ? `Sumário disponível: ${dados.sumario.trim().slice(0, 110)}`
+            : `O explicador atualizou o estado da sessão ${aula.numeroSessao}.`,
+        url: `/portal-encarregado/aulas/${dados.aulaId}`,
+        tipo: "aula",
+      });
+    }
+  } catch {
+    // Falha no envio de push não bloqueia o registo da aula
+  }
 
   revalidatePath("/portal-professor");
   revalidatePath("/portal-professor/aulas");
@@ -399,6 +426,23 @@ export async function acaoSubstituirProfessorAcompanhamento(dados: {
         },
       });
     }
+
+    // Modelo progressivo: o aluno sai de um explicador e entra noutro.
+    await recalcularRemuneracaoProfessor(tx, acompanhamento.professorId, {
+      motivo: MotivoAlteracaoRemuneracao.RemocaoAluno,
+      alunoId: acompanhamento.alunoId,
+      acompanhamentoId: acompanhamento.id,
+      descricao: `Substituição de explicador. Motivo: ${dados.motivo}`,
+      registadoPorId: sessao.utilizadorId,
+    });
+
+    await recalcularRemuneracaoProfessor(tx, dados.novoProfessorId, {
+      motivo: MotivoAlteracaoRemuneracao.NovaAtribuicao,
+      alunoId: acompanhamento.alunoId,
+      acompanhamentoId: acompanhamento.id,
+      descricao: `Substituição de explicador. Motivo: ${dados.motivo}`,
+      registadoPorId: sessao.utilizadorId,
+    });
   });
 
   revalidatePath("/administracao/acompanhamentos");

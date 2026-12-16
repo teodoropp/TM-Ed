@@ -65,6 +65,7 @@ export async function acaoCriarAluno(
     });
 
     revalidatePath("/portal-encarregado/alunos");
+    revalidatePath("/portal-encarregado/perfil");
     revalidatePath("/portal-encarregado");
 
     return {
@@ -188,6 +189,7 @@ export async function acaoRemoverAluno(id: string): Promise<RespostaAcaoAluno> {
     });
 
     revalidatePath("/portal-encarregado/alunos");
+    revalidatePath("/portal-encarregado/perfil");
     revalidatePath("/portal-encarregado");
 
     return {

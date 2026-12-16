@@ -7,7 +7,7 @@ import { Badge } from "@/componentes/ui/badge";
 import {
   Brain,
   GraduationCap,
-  Sparkles,
+  ShieldCheck,
   CheckCircle2,
   Calendar,
   Award,
@@ -162,7 +162,7 @@ export default function PaginaPreparacaoExames() {
       <div className="text-center pt-4">
         <Link href="/portal-encarregado/pedidos/novo">
           <Botao variante="primario" tamanho="lg" className="shadow-xl bg-blue-600 hover:bg-blue-700 font-bold px-8 py-3.5 rounded-2xl gap-2">
-            <Sparkles className="w-4 h-4 text-amber-300" />
+            <ShieldCheck className="w-4 h-4 text-amber-300" />
             Inscrever o Meu Filho no Módulo de Exames
           </Botao>
         </Link>

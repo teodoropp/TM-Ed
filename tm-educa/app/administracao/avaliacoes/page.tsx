@@ -10,7 +10,7 @@ import { Botao } from "@/componentes/ui/botao";
 import { AmbienteAdmin } from "@/componentes/admin/ambiente-admin";
 import { CabecalhoPagina } from "@/componentes/admin/cabecalho-pagina";
 import { CartaoKpi } from "@/componentes/admin/cartao-kpi";
-import { Star, Award, Sparkles, AlertCircle } from "lucide-react";
+import { Star, Award, ShieldCheck, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -55,7 +55,7 @@ export default async function PaginaAdminAvaliacoes() {
         <div className="rounded-[10px] bg-gradient-to-br from-amber-500 to-amber-600 p-6 text-white shadow-md flex items-center justify-between">
           <div>
             <p className="text-xs text-amber-100 flex items-center gap-1">
-              <Sparkles className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4" />
               Índice Médio Global de Qualidade
             </p>
             <p className="text-4xl mt-2">
@@ -81,7 +81,7 @@ export default async function PaginaAdminAvaliacoes() {
           valor={`${estatisticas.taxaResolucao}%`}
           detalhe="Conformidade e resposta rápida"
           tom="esmeralda"
-          icone={<Sparkles className="h-4 w-4" />}
+          icone={<ShieldCheck className="h-4 w-4" />}
         />
       </section>
 

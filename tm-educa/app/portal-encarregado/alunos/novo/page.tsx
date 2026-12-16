@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function PaginaNovoAluno() {
   return (
-    <div className="container mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container mx-auto max-w-7xl space-y-5 px-0 py-0 lg:px-8 lg:py-8">
       <CabecalhoPaginaPais
         titulo="Registar Novo Filho"
         descricao="Introduza as informações escolares e as necessidades pedagógicas do seu filho. Estes dados são usados para encontrar o explicador ideal."
@@ -19,9 +19,7 @@ export default function PaginaNovoAluno() {
         ]}
       />
 
-      <div className="rounded-[10px] border border-slate-200/80 bg-white p-6 shadow-sm sm:p-10 dark:border-slate-800 dark:bg-slate-900">
-        <FormularioAluno />
-      </div>
+      <FormularioAluno />
     </div>
   );
 }

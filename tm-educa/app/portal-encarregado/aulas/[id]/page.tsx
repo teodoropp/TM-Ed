@@ -35,7 +35,7 @@ export default async function PaginaDetalheAulaEncarregado({ params }: PaginaPar
   }
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container mx-auto max-w-6xl px-0 py-0 lg:px-8 lg:py-8">
       <FichaAulaPedagogica aula={aula} />
     </div>
   );

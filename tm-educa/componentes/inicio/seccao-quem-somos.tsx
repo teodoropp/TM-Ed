@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { RevelarAoRolar } from "@/componentes/animacao/revelar-ao-rolar";
 
 /**
@@ -76,7 +76,7 @@ export function SeccaoQuemSomos() {
             </RevelarAoRolar>
           </div>
 
-          {/* COLUNA DIREITA: IMAGEM COM ANIMAÇÃO FADE-LEFT E CRACHÁ FLUTUANTE */}
+          {/* COLUNA DIREITA: IMAGEM COM ANIMAÇÃO FADE-LEFT */}
           <div className="lg:col-span-6 w-full flex justify-end">
             <RevelarAoRolar animacao="fade-left" duracaoMs={800} atrasoMs={150} className="w-full">
               <div className="relative w-full max-w-2xl lg:max-w-none group/imagem">
@@ -93,21 +93,6 @@ export function SeccaoQuemSomos() {
                     className="object-cover object-center transition-transform duration-700 group-hover/imagem:scale-[1.03]"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
-                </div>
-
-                {/* Crachá flutuante dinâmico animado sobre a imagem */}
-                <div className="absolute -bottom-4 left-6 sm:left-12 z-20 hidden sm:flex items-center gap-2.5 bg-white/95 dark:bg-[#07182E]/95 border border-slate-200 dark:border-slate-700/80 px-4 py-2.5 rounded-[8px] shadow-xl backdrop-blur-md animate-float-reverse">
-                  <div className="h-7 w-7 rounded-full bg-[#FF2D75]/15 flex items-center justify-center text-[#FF2D75]">
-                    <Sparkles className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[#0A192F] dark:text-white leading-none">
-                      Método Comprovado
-                    </p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      98% de evolução no 1.º trimestre
-                    </p>
-                  </div>
                 </div>
               </div>
             </RevelarAoRolar>

@@ -7,6 +7,7 @@ import { obterPerfilProfessorLogado } from "@/modulos/professores/consultas";
 import { obterAulasProfessor } from "@/modulos/aulas/consultas";
 import { CabecalhoPaginaProfessor } from "@/componentes/professores/CabecalhoPaginaProfessor";
 import { VisualizadorAgendaProfessor } from "@/componentes/professores/VisualizadorAgendaProfessor";
+import { AgendaProfessorMobile } from "@/componentes/mobile/AgendaProfessorMobile";
 
 export const metadata = {
   title: "Minha Agenda | TM-Educa",
@@ -62,6 +63,12 @@ export default async function PaginaAgendaProfessor() {
 
   return (
     <div className="space-y-6 portal-tipografia">
+      {/* TELEMÓVEL */}
+      <div className="lg:hidden">
+        <AgendaProfessorMobile aulas={aulasFormatadas} />
+      </div>
+
+      <div className="hidden space-y-6 lg:block">
       <CabecalhoPaginaProfessor
         titulo="Minha Agenda de Aulas"
         descricao="Consulte as suas sessões agendadas, navegue pelos dias da semana e faça a gestão rápida de sumários."
@@ -69,6 +76,7 @@ export default async function PaginaAgendaProfessor() {
       />
 
       <VisualizadorAgendaProfessor aulas={aulasFormatadas} />
+      </div>
     </div>
   );
 }

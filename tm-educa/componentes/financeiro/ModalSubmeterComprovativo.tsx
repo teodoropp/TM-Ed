@@ -310,11 +310,11 @@ export function ModalSubmeterComprovativo({
       <Botao
         variante="primario"
         tamanho="sm"
-        className="gap-1.5 text-xs font-semibold"
+        className="w-full gap-1.5 whitespace-nowrap bg-[#FF2D75] text-xs font-semibold text-white hover:bg-[#e11d62]"
         onClick={() => setAberto(true)}
       >
-        <Upload className="w-3.5 h-3.5" />
-        Enviar Comprovativo
+        <Upload className="h-3.5 w-3.5 shrink-0" />
+        Comprovativo
       </Botao>
 
       {aberto && montado && createPortal(conteudoModal, document.body)}

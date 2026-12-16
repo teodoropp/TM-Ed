@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { sanitizarCallbackUrl } from "@/servicos/seguranca";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const funcao = searchParams.get("funcao") || "ENCARREGADO";
-  const callbackUrl = searchParams.get("callbackUrl") || "";
+  const callbackUrl = sanitizarCallbackUrl(searchParams.get("callbackUrl"));
   const modo = searchParams.get("modo") || "entrar";
 
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();

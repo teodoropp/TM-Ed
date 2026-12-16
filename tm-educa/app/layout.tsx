@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { configuracaoSite } from "@/configuracao/site";
 import { ProvedorTema } from "@/componentes/layout/provedor-tema";
 import { EsquemaEstruturado } from "@/componentes/seo/esquema-estruturado";
+import { SplashInicialApp } from "@/componentes/ui/SplashInicialApp";
 
 export const metadata: Metadata = {
   metadataBase: new URL(configuracaoSite.url),
@@ -66,14 +67,30 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
+    apple: "/icones/apple-touch-icon.png",
   },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "TM-Educa",
+    startupImage: ["/icones/icone-512.png"],
   },
+};
+
+/**
+ * viewportFit "cover" é o que permite usar env(safe-area-inset-*) nas barras
+ * do telemóvel; sem isto a barra inferior fica por baixo do indicador do iOS.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#07182E" },
+  ],
 };
 
 export default function RootLayout({
@@ -104,23 +121,34 @@ export default function RootLayout({
                   document.documentElement.classList.add('dark');
                 }
                 try {
-                  if (!window.__tmSwLimpo) {
-                    window.__tmSwLimpo = true;
-                    var pSw = ('serviceWorker' in navigator)
-                      ? navigator.serviceWorker.getRegistrations().then(function(regs) {
-                          return Promise.all(regs.map(function(r) { return r.unregister(); })).then(function(res) { return res.length > 0; });
-                        })
-                      : Promise.resolve(false);
-                    var pCache = ('caches' in window)
-                      ? caches.keys().then(function(names) {
-                          return Promise.all(names.map(function(n) { return caches.delete(n); })).then(function(res) { return res.length > 0; });
-                        })
-                      : Promise.resolve(false);
-                    Promise.all([pSw, pCache]).then(function(resultados) {
-                      if (resultados[0] || resultados[1]) {
-                        window.location.reload();
+                  if (!window.__tmSwTratado && 'serviceWorker' in navigator) {
+                    window.__tmSwTratado = true;
+                    var anfitriao = window.location.hostname;
+                    var emDesenvolvimento =
+                      anfitriao === 'localhost' ||
+                      anfitriao === '127.0.0.1' ||
+                      anfitriao === '[::1]' ||
+                      /^192\.168\./.test(anfitriao) ||
+                      /^10\./.test(anfitriao) ||
+                      /^172\.(1[6-9]|2[0-9]|3[01])\./.test(anfitriao);
+
+                    if (emDesenvolvimento) {
+                      /* Em desenvolvimento o service worker guarda pedaços de JS que o
+                         Next volta a gerar a cada compilação, e o resultado é um ciclo
+                         de recarregamentos. Aqui limpa-se tudo e não se regista nada. */
+                      navigator.serviceWorker.getRegistrations().then(function(regs) {
+                        regs.forEach(function(r) { r.unregister(); });
+                      });
+                      if ('caches' in window) {
+                        caches.keys().then(function(nomes) {
+                          nomes.forEach(function(n) { caches.delete(n); });
+                        });
                       }
-                    });
+                    } else {
+                      window.addEventListener('load', function() {
+                        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function() {});
+                      });
+                    }
                   }
                 } catch (e) {}
               })();
@@ -129,7 +157,10 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased selection:bg-[#ff2d75] selection:text-white bg-slate-50 text-slate-900 dark:bg-[#060a12] dark:text-slate-100 flex min-h-screen flex-col font-sans">
-        <ProvedorTema>{children}</ProvedorTema>
+        <ProvedorTema>
+          <SplashInicialApp />
+          {children}
+        </ProvedorTema>
       </body>
     </html>
   );

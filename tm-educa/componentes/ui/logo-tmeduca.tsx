@@ -162,7 +162,7 @@ export function LogoTMEduca({
 
       {/* Texto Puro TM-Educa em Segoe UI Normal */}
       <span
-        className={`tracking-normal font-normal ${tamanhosTexto[tamanho]} ${corTextoClasse}`}
+        className={`whitespace-nowrap tracking-normal font-normal ${tamanhosTexto[tamanho]} ${corTextoClasse}`}
         style={{ fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" }}
       >
         TM<span className="text-[#FF2D75]">-</span>Educa

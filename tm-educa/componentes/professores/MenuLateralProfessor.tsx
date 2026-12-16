@@ -21,8 +21,10 @@ import {
   X,
   LogOut,
   Settings,
+  Lock,
   type LucideIcon,
 } from "lucide-react";
+import { notificarFuncionalidadeBloqueada } from "@/componentes/onboarding/GuiaOnboardingPortal";
 import {
   GRUPOS_NAVEGACAO_PROFESSOR,
   type NomeIconeProfessor,
@@ -51,6 +53,7 @@ interface MenuLateralProfessorProps {
   grupos?: GrupoNavegacaoProfessor[];
   contadores?: Partial<Record<ChaveContadorProfessor, number>>;
   aoTerminarSessao?: () => void | Promise<void>;
+  perfilBloqueado?: boolean;
 }
 
 export function MenuLateralProfessor({
@@ -59,6 +62,7 @@ export function MenuLateralProfessor({
   grupos = GRUPOS_NAVEGACAO_PROFESSOR,
   contadores = {},
   aoTerminarSessao,
+  perfilBloqueado = false,
 }: MenuLateralProfessorProps) {
   const pathname = usePathname();
   const { tema, montado } = useTema();
@@ -119,7 +123,7 @@ export function MenuLateralProfessor({
         )}
       >
         <Link
-          href="/portal-professor"
+          href={perfilBloqueado ? "/portal-professor/perfil" : "/portal-professor"}
           aria-label="Portal do Professor"
           className="shrink-0 transition-transform duration-200 hover:scale-102"
         >
@@ -175,26 +179,63 @@ export function MenuLateralProfessor({
                 const Icone = MAPA_ICONES[item.icone];
                 const ativo = estaAtivo(item.href, item.exato);
                 const valorContador = item.contador ? contadores[item.contador] ?? 0 : 0;
+                const ehPerfil = item.href === "/portal-professor/perfil";
+                const bloqueado = perfilBloqueado && !ehPerfil;
+
+                if (bloqueado) {
+                  return (
+                    <li key={item.href}>
+                      <button
+                        type="button"
+                        onClick={() => notificarFuncionalidadeBloqueada(item.rotulo)}
+                        title="Complete primeiro o seu perfil profissional para desbloquear"
+                        aria-disabled="true"
+                        className={cn(
+                          classeItem,
+                          "w-full text-left opacity-45 cursor-not-allowed text-slate-500 dark:text-slate-500 hover:bg-slate-100/40 dark:hover:bg-slate-800/30"
+                        )}
+                      >
+                        <Icone className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-600" />
+                        <span
+                          className={cn(
+                            "truncate transition-opacity duration-200",
+                            recolhido && "lg:hidden"
+                          )}
+                        >
+                          {item.rotulo}
+                        </span>
+                        <Lock
+                          className={cn(
+                            "ml-auto h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-600",
+                            recolhido && "lg:hidden"
+                          )}
+                        />
+                      </button>
+                    </li>
+                  );
+                }
 
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      data-onboarding-menu-perfil={ehPerfil ? "true" : undefined}
                       onClick={() => setMenuMobileAberto(false)}
                       title={recolhido ? `${item.rotulo} — ${item.descricao}` : undefined}
                       className={cn(
                         classeItem,
                         ativo
-                          ? "bg-emerald-500/10 text-emerald-700 font-normal dark:bg-emerald-500/15 dark:text-emerald-300"
-                          : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200"
+                          ? "bg-[#FF2D75]/10 text-[#FF2D75] font-medium dark:bg-[#FF2D75]/15 dark:text-[#FF2D75]"
+                          : "text-black hover:bg-slate-100 hover:text-black dark:text-slate-300 dark:hover:bg-slate-800/50 dark:hover:text-white",
+                        perfilBloqueado && ehPerfil && "ring-1 ring-[#FF2D75]/70 bg-[#FF2D75]/10 text-[#FF2D75]"
                       )}
                     >
                       <Icone
                         className={cn(
                           "h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110",
                           ativo
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300"
+                            ? "text-[#FF2D75]"
+                            : "text-[#0A192F] group-hover:text-[#FF2D75] dark:text-slate-400 dark:group-hover:text-white"
                         )}
                       />
 
@@ -207,20 +248,29 @@ export function MenuLateralProfessor({
                         {item.rotulo}
                       </span>
 
-                      {valorContador > 0 && (
+                      {perfilBloqueado && ehPerfil ? (
                         <span
                           className={cn(
-                            "ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-normal leading-none",
+                            "ml-auto rounded-full bg-[#FF2D75] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white animate-pulse",
+                            recolhido && "lg:hidden"
+                          )}
+                        >
+                          Completar
+                        </span>
+                      ) : valorContador > 0 ? (
+                        <span
+                          className={cn(
+                            "ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-medium leading-none",
                             ativo
-                              ? "bg-emerald-600 text-white"
-                              : "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+                              ? "bg-[#FF2D75] text-white"
+                              : "bg-[#FF2D75]/15 text-[#FF2D75]",
                             recolhido &&
                               "lg:absolute lg:top-1 lg:right-1 lg:h-2 lg:w-2 lg:min-w-0 lg:p-0 lg:text-[0px]"
                           )}
                         >
                           {valorContador}
                         </span>
-                      )}
+                      ) : null}
                     </Link>
                   </li>
                 );
@@ -243,7 +293,7 @@ export function MenuLateralProfessor({
             recolhido && "lg:justify-center lg:p-1"
           )}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-xs font-normal text-white ring-2 ring-emerald-500/20 shadow-xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF2D75] text-xs font-semibold text-white">
             {iniciais}
           </div>
 

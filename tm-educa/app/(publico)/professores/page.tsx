@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   DollarSign,
   Calendar,
-  Sparkles,
   Award,
   CheckCircle2,
   TrendingUp,

@@ -7,6 +7,7 @@ import { obterPerfilProfessorLogado } from "@/modulos/professores/consultas";
 import { obterAulasProfessor } from "@/modulos/aulas/consultas";
 import { CabecalhoPaginaProfessor } from "@/componentes/professores/CabecalhoPaginaProfessor";
 import { VisualizadorAulasProfessor } from "@/componentes/professores/VisualizadorAulasProfessor";
+import { AulasProfessorMobile } from "@/componentes/mobile/AulasProfessorMobile";
 
 export const metadata = {
   title: "Minhas Aulas | TM-Educa",
@@ -61,6 +62,12 @@ export default async function PaginaAulasProfessor() {
 
   return (
     <div className="space-y-6 portal-tipografia">
+      {/* TELEMÓVEL */}
+      <div className="lg:hidden">
+        <AulasProfessorMobile aulas={aulasFormatadas} />
+      </div>
+
+      <div className="hidden space-y-6 lg:block">
       <CabecalhoPaginaProfessor
         titulo="Minhas Aulas & Sumários"
         descricao="Acompanhe o histórico de todas as sessões, filtre por pendências de sumário e registe os conteúdos pedagógicos lecionados."
@@ -68,6 +75,7 @@ export default async function PaginaAulasProfessor() {
       />
 
       <VisualizadorAulasProfessor aulas={aulasFormatadas} />
+      </div>
     </div>
   );
 }

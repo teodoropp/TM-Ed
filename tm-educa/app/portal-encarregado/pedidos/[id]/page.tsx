@@ -4,7 +4,6 @@ import { obterUtilizadorAutenticado } from "@/modulos/autenticacao/consultas";
 import { obterPedidoPorId } from "@/modulos/pedidos/consultas";
 import { obterDetalheEstadoPedido } from "@/regras/maquina-estados-pedido";
 import { formatarKz } from "@/regras/calculo-preco";
-import { Cartao, CartaoConteudo, CartaoCabecalho, CartaoTitulo, CartaoDescricao } from "@/componentes/ui/cartao";
 import { Badge } from "@/componentes/ui/badge";
 import { CabecalhoPaginaPais } from "@/componentes/encarregados/CabecalhoPaginaPais";
 import { BotaoGerarComprovativoPDF } from "@/componentes/pedidos/ModalComprovativoPedidoPDF";
@@ -13,8 +12,9 @@ import {
   UserCheck,
   History,
   BookOpen,
-  FileText,
-  CheckCircle2,
+  Check,
+  Wallet,
+  type LucideIcon,
 } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
@@ -25,6 +25,44 @@ export const metadata = {
 interface PropsPaginaDetalhesPedido {
   params: Promise<{ id: string }>;
 }
+
+/** Cabeçalho normalizado dos painéis, igual ao do resto do portal. */
+function PainelCabecalho({
+  icone: Icone,
+  titulo,
+  legenda,
+}: {
+  icone: LucideIcon;
+  titulo: string;
+  legenda: string;
+}) {
+  return (
+    <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-slate-100 px-5 dark:border-slate-800">
+      <span
+        aria-hidden="true"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+      >
+        <Icone className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{titulo}</p>
+        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{legenda}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Linha de condição: rótulo à esquerda, valor à direita. */
+function Condicao({ rotulo, valor }: { rotulo: string; valor: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-slate-50 py-2.5 last:border-0 dark:border-slate-800/60">
+      <dt className="shrink-0 text-slate-500 dark:text-slate-400">{rotulo}</dt>
+      <dd className="min-w-0 truncate text-right font-medium text-slate-800 dark:text-slate-200">{valor}</dd>
+    </div>
+  );
+}
+
+const PAINEL = "overflow-hidden rounded-[5px] border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900";
 
 export default async function PaginaDetalhesPedido({ params }: PropsPaginaDetalhesPedido) {
   const { id } = await params;
@@ -74,193 +112,170 @@ export default async function PaginaDetalhesPedido({ params }: PropsPaginaDetalh
   };
 
   return (
-    <div className="container mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Cabeçalho */}
+    <div className="container mx-auto max-w-7xl space-y-5 px-0 py-0 lg:px-8 lg:py-8">
       <CabecalhoPaginaPais
         titulo={`${pedido.disciplina.nome} · ${pedido.anoEscolar.nome}`}
-        descricao={`Filho: ${pedido.aluno.nomeCompleto} · Submetido em ${new Date(pedido.criadoEm).toLocaleDateString("pt-AO")}`}
+        descricao={`${pedido.aluno.nomeCompleto} · submetido em ${new Date(pedido.criadoEm).toLocaleDateString("pt-AO")}`}
         icone={GraduationCap}
         caminho={[
           { rotulo: "Pedidos de Apoio", href: "/portal-encarregado/pedidos" },
           { rotulo: "Detalhes" },
         ]}
         acoes={
-          <div className="flex flex-wrap items-center gap-2.5">
-            <BotaoGerarComprovativoPDF dados={dadosComprovativo} />
-            <Badge variante={detalhe.variante} className="px-3 py-1">
-              {detalhe.rotulo}
-            </Badge>
-          </div>
+          <Badge variante={detalhe.variante} className="rounded-full px-3 py-1 text-xs font-semibold">
+            {detalhe.rotulo}
+          </Badge>
         }
       />
 
-      {/* Banner de Comprovativo Oficial Disponível */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-[#07182E] via-[#0A192F] to-[#162C4E] border border-slate-800 text-white shadow-md">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF2D75]/20 text-[#FF2D75] ring-1 ring-[#FF2D75]/30">
-            <FileText className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-white">
-              Comprovativo Oficial de Pedido (PDF)
-            </p>
-            <p className="text-xs text-slate-300">
-              Descarregue ou imprima o documento timbrado oficial com a chancela e dados regulamentados da TM-Educa.
-            </p>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* ---------- CONDIÇÕES E HISTÓRICO ---------- */}
+        <div className="flex flex-col gap-5 lg:col-span-8">
+          <section className={PAINEL}>
+            <PainelCabecalho icone={BookOpen} titulo="Condições contratadas" legenda="O que foi pedido" />
 
-        <BotaoGerarComprovativoPDF dados={dadosComprovativo} />
-      </div>
+            <dl className="px-5 text-xs">
+              <Condicao
+                rotulo="Modalidade"
+                valor={`${pedido.modalidade}${pedido.municipio ? ` · ${pedido.municipio}` : ""}`}
+              />
+              <Condicao rotulo="Duração da aula" valor={`${pedido.duracaoMinutos} minutos`} />
+              <Condicao rotulo="Frequência" valor={`${pedido.frequenciaSemanal} aulas por semana`} />
+              <Condicao rotulo="Dias pretendidos" valor={pedido.diasSemana} />
+              <Condicao rotulo="Horário" valor={pedido.horarioPreferencial} />
+              <Condicao rotulo="Objectivo" valor={pedido.objetivo} />
+              {pedido.bairro && <Condicao rotulo="Bairro" valor={pedido.bairro} />}
+              {pedido.endereco && <Condicao rotulo="Endereço" valor={pedido.endereco} />}
+            </dl>
 
-      {/* Resumo do Pedido e Condições */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Cartao className="border-slate-200 dark:border-slate-800 md:col-span-2">
-          <CartaoCabecalho>
-            <CartaoTitulo className="text-base font-bold flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-emerald-600" />
-              Condições Pedagógicas Contratadas
-            </CartaoTitulo>
-          </CartaoCabecalho>
-          <CartaoConteudo className="space-y-4">
-            <div className="grid grid-cols-2 gap-4 text-xs">
-              <div className="space-y-1">
-                <span className="text-slate-400">Modalidade:</span>
-                <p className="font-bold text-slate-900 dark:text-white">{pedido.modalidade}</p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-slate-400">Duração da Aula:</span>
-                <p className="font-bold text-slate-900 dark:text-white">{pedido.duracaoMinutos} Minutos</p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-slate-400">Frequência Semanal:</span>
-                <p className="font-bold text-slate-900 dark:text-white">{pedido.frequenciaSemanal} Aulas por Semana</p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-slate-400">Dias Pretendidos:</span>
-                <p className="font-bold text-slate-900 dark:text-white">{pedido.diasSemana}</p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-slate-400">Horário Preferencial:</span>
-                <p className="font-bold text-slate-900 dark:text-white">{pedido.horarioPreferencial}</p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-slate-400">Objetivo Pedagógico:</span>
-                <p className="font-bold text-slate-900 dark:text-white">{pedido.objetivo}</p>
-              </div>
-            </div>
-
-            {/* Disciplinas Abrangidas */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs space-y-2">
-              <span className="text-slate-400 font-semibold block">
-                Disciplinas Abrangidas no Plano ({listaDisciplinas.length}):
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {listaDisciplinas.map((disc, idx) => (
+            <div className="border-t border-slate-100 px-5 py-4 dark:border-slate-800">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Disciplinas abrangidas ({listaDisciplinas.length})
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {listaDisciplinas.map((disciplina, indice) => (
                   <span
-                    key={idx}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-300 dark:border-emerald-800/60"
+                    key={`${disciplina}-${indice}`}
+                    className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    {disc}
+                    {disciplina}
                   </span>
                 ))}
               </div>
-              <p className="text-[11px] text-slate-500 italic">
-                * Conforme a tabela regulamentada TM-Educa, o valor do serviço é fixado por ano de escolaridade e frequência semanal, abrangendo todas as disciplinas selecionadas sem custos adicionais.
+              <p className="mt-2 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                O valor é fixado por ano de escolaridade e frequência semanal. As disciplinas escolhidas não acrescentam
+                custo.
               </p>
             </div>
 
             {pedido.observacoes && (
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
-                <span className="text-slate-400 font-semibold">Observações Registadas:</span>
-                <p className="text-slate-700 dark:text-slate-300 mt-1 italic">&ldquo;{pedido.observacoes}&rdquo;</p>
+              <div className="border-t border-slate-100 px-5 py-4 dark:border-slate-800">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Observações</p>
+                <p className="mt-1 text-xs leading-5 text-slate-700 dark:text-slate-300">{pedido.observacoes}</p>
               </div>
             )}
-          </CartaoConteudo>
-        </Cartao>
+          </section>
 
-        {/* Resumo Financeiro */}
-        <Cartao className="border-slate-200 dark:border-slate-800">
-          <CartaoCabecalho>
-            <CartaoTitulo className="text-base font-bold">Investimento Oficial</CartaoTitulo>
-            <CartaoDescricao>Tabela regulamentada TM-Educa</CartaoDescricao>
-          </CartaoCabecalho>
-          <CartaoConteudo className="space-y-4">
-            <div className="space-y-1">
-              <span className="text-xs text-slate-400">Preço por Aula:</span>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">
-                {formatarKz(pedido.precoUnitarioKz)}
-              </p>
-            </div>
+          <section className={PAINEL}>
+            <PainelCabecalho icone={History} titulo="Histórico" legenda="Cada etapa do pedido" />
+            <ol className="flex flex-col px-5 py-4">
+              {pedido.historico.map((entrada, indice) => {
+                const info = obterDetalheEstadoPedido(entrada.novoEstado);
+                const ultimo = indice === pedido.historico.length - 1;
+                return (
+                  <li key={entrada.id} className="flex gap-3">
+                    <div className="flex flex-col items-center">
+                      <span
+                        aria-hidden="true"
+                        className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#FF2D75]/15 text-[#FF2D75]"
+                      >
+                        <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                      </span>
+                      {!ultimo && <span aria-hidden="true" className="my-1 w-px flex-1 bg-slate-200 dark:bg-slate-700" />}
+                    </div>
+                    <div className="min-w-0 pb-4">
+                      <p className="text-[13px] text-slate-900 dark:text-white">{info.rotulo}</p>
+                      <p className="text-[11px] tabular-nums text-slate-400">
+                        {new Date(entrada.criadoEm).toLocaleString("pt-AO")}
+                      </p>
+                      {entrada.motivo && (
+                        <p className="mt-0.5 text-[11px] leading-4 text-slate-600 dark:text-slate-400">{entrada.motivo}</p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        </div>
 
-            <div className="space-y-1 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <span className="text-xs text-slate-400">Estimativa Mensal (4 semanas):</span>
-              <p className="text-2xl font-black text-emerald-600">
-                {formatarKz(pedido.estimativaMensalKz)}
-              </p>
-              <p className="text-[11px] text-slate-500">
-                Valor único do {pedido.anoEscolar.nome}
-              </p>
-            </div>
+        {/* ---------- INVESTIMENTO, EXPLICADOR E COMPROVATIVO ---------- */}
+        <aside className="lg:col-span-4">
+          <div className={`${PAINEL} lg:sticky lg:top-6`}>
+            <PainelCabecalho icone={Wallet} titulo="Investimento" legenda="Tabela regulamentada TM-Educa" />
 
-            {pedido.professorAtribuido && (
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1 text-xs">
-                <span className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
-                  <UserCheck className="h-4 w-4" /> Explicador Atribuído
-                </span>
-                <p className="font-bold text-slate-900 dark:text-white">
-                  {pedido.professorAtribuido.utilizador.nomeCompleto}
-                </p>
-                <p className="text-slate-500">
-                  {pedido.professorAtribuido.formacaoAcademica || "Explicador Credenciado"}
-                </p>
+            <dl className="px-5 py-1 text-xs">
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-slate-500 dark:text-slate-400">Preço por aula</dt>
+                <dd className="font-medium tabular-nums text-slate-800 dark:text-slate-200">
+                  {formatarKz(pedido.precoUnitarioKz)}
+                </dd>
               </div>
-            )}
-          </CartaoConteudo>
-        </Cartao>
-      </div>
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-slate-500 dark:text-slate-400">Aulas por mês</dt>
+                <dd className="font-medium tabular-nums text-slate-800 dark:text-slate-200">
+                  {pedido.frequenciaSemanal * 4} (4 semanas)
+                </dd>
+              </div>
+              <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-slate-200 pt-3 pb-2 dark:border-slate-700">
+                <dt className="text-[13px] font-semibold text-slate-900 dark:text-white">Estimativa mensal</dt>
+                <dd className="text-lg font-semibold tabular-nums text-[#FF2D75]">
+                  {formatarKz(pedido.estimativaMensalKz)}
+                </dd>
+              </div>
+              <p className="pb-3 text-[11px] text-slate-400">Valor único do {pedido.anoEscolar.nome}</p>
+            </dl>
 
-      {/* Linha do Tempo e Auditoria de Estados */}
-      <Cartao className="border-slate-200 dark:border-slate-800">
-        <CartaoCabecalho>
-          <CartaoTitulo className="text-base font-bold flex items-center gap-2">
-            <History className="w-5 h-5 text-emerald-600" />
-            Linha do Tempo e Histórico do Pedido
-          </CartaoTitulo>
-          <CartaoDescricao>Auditoria transparente de todas as etapas de triagem e alocação.</CartaoDescricao>
-        </CartaoCabecalho>
-        <CartaoConteudo>
-          <div className="space-y-6 relative pl-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
-            {pedido.historico.map((h) => {
-              const info = obterDetalheEstadoPedido(h.novoEstado);
-              return (
-                <div key={h.id} className="relative space-y-1">
-                  <div className="absolute -left-6 top-1 w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-slate-900" />
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">
-                      {info.rotulo}
+            <div className="border-t border-slate-100 px-5 py-4 dark:border-slate-800">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <UserCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                Explicador
+              </p>
+
+              {pedido.professorAtribuido ? (
+                <div className="mt-2 flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  >
+                    {pedido.professorAtribuido.utilizador.nomeCompleto
+                      .split(" ")
+                      .slice(0, 2)
+                      .map((parte) => parte[0])
+                      .join("")}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-medium text-slate-900 dark:text-white">
+                      {pedido.professorAtribuido.utilizador.nomeCompleto}
                     </span>
-                    <span className="text-[11px] text-slate-400">
-                      {new Date(h.criadoEm).toLocaleString("pt-AO")}
+                    <span className="block truncate text-[11px] text-slate-500 dark:text-slate-400">
+                      {pedido.professorAtribuido.formacaoAcademica || "Explicador credenciado"}
                     </span>
-                  </div>
-                  {h.motivo && (
-                    <p className="text-xs text-slate-600 dark:text-slate-400">
-                      {h.motivo}
-                    </p>
-                  )}
+                  </span>
                 </div>
-              );
-            })}
+              ) : (
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  Ainda por atribuir. A direcção pedagógica avisa assim que houver explicador.
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-slate-100 p-5 dark:border-slate-800">
+              <BotaoGerarComprovativoPDF dados={dadosComprovativo} />
+            </div>
           </div>
-        </CartaoConteudo>
-      </Cartao>
+        </aside>
+      </div>
     </div>
   );
 }

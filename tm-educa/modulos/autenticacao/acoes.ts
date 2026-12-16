@@ -3,6 +3,12 @@
 import bcrypt from "bcryptjs";
 import { baseDados } from "@/servicos/base-dados";
 import {
+  obterIpCliente,
+  verificarLimiteTentativas,
+  limparLimiteTentativas,
+  sanitizarCallbackUrl,
+} from "@/servicos/seguranca";
+import {
   esquemaEntrar,
   esquemaRegistar,
   esquemaSolicitarRecuperacao,
@@ -50,10 +56,20 @@ export async function acaoEntrar(
   }
 
   const { email, palavraPasse } = validacao.data;
+  const emailNormalizado = email.toLowerCase().trim();
+  const ip = await obterIpCliente();
+  const chaveLimite = `entrar:${ip}:${emailNormalizado}`;
+  const limite = verificarLimiteTentativas(chaveLimite, 8, 15 * 60 * 1000);
+  if (!limite.permitido) {
+    return {
+      sucesso: false,
+      mensagem: `Demasiadas tentativas de acesso. Tente novamente dentro de ${limite.minutosRestantes} minuto(s).`,
+    };
+  }
 
   try {
     const utilizador = await baseDados.utilizador.findUnique({
-      where: { email: email.toLowerCase().trim() },
+      where: { email: emailNormalizado },
     });
 
     if (!utilizador || !utilizador.activo) {
@@ -83,9 +99,10 @@ export async function acaoEntrar(
     });
 
     await definirCookieSessao(token);
+    limparLimiteTentativas(chaveLimite);
 
-    // Determinar destino com base no papel (RBAC) ou callbackUrl válido
-    let destino = callbackUrl;
+    // Determinar destino com base no papel (RBAC) ou callbackUrl seguro
+    let destino = sanitizarCallbackUrl(callbackUrl);
     if (!destino || destino === "/" || destino.startsWith("/entrar")) {
       switch (utilizador.funcao) {
         case "ADMINISTRADOR":
@@ -146,6 +163,18 @@ export async function acaoRegistar(
 
   const { nomeCompleto, email, telefone, palavraPasse, funcao } = validacao.data;
   const emailNormalizado = email.toLowerCase().trim();
+  const ip = await obterIpCliente();
+  const limiteRegisto = verificarLimiteTentativas(
+    `registar:${ip}`,
+    5,
+    30 * 60 * 1000,
+  );
+  if (!limiteRegisto.permitido) {
+    return {
+      sucesso: false,
+      mensagem: `Limite de registos temporariamente atingido. Tente novamente dentro de ${limiteRegisto.minutosRestantes} minuto(s).`,
+    };
+  }
 
   try {
     const utilizadorExistente = await baseDados.utilizador.findUnique({
@@ -203,19 +232,22 @@ export async function acaoRegistar(
 
     // Envio do e-mail oficial de Boas-Vindas (não bloqueante em caso de falha de rede externa)
     try {
-      await enviarEmailBoasVindas({
+      const resEmail = await enviarEmailBoasVindas({
         nomeCompleto: novoUtilizador.nomeCompleto,
         email: novoUtilizador.email,
         funcao: novoUtilizador.funcao,
       });
+      console.info(
+        `[TM-Educa Registo Manual] E-mail de boas-vindas para ${novoUtilizador.email}: ${resEmail.metodo}`
+      );
     } catch (erroEmail) {
       console.warn("Aviso ao enviar e-mail de boas-vindas:", erroEmail);
     }
 
     const destino =
       novoUtilizador.funcao === "PROFESSOR"
-        ? "/portal-professor"
-        : "/portal-encarregado";
+        ? "/portal-professor/perfil?onboarding=1"
+        : "/portal-encarregado/perfil?onboarding=1";
 
     return {
       sucesso: true,
@@ -253,6 +285,7 @@ export async function acaoAutenticarGoogle(
   }
 
   try {
+    let ehNovoUtilizador = false;
     let utilizador = await baseDados.utilizador.findUnique({
       where: { email: emailNormalizado },
     });
@@ -265,6 +298,7 @@ export async function acaoAutenticarGoogle(
         };
       }
     } else {
+      ehNovoUtilizador = true;
       // Registo automático com conta Google
       const nomeFinal =
         dados.nomeCompleto?.trim() ||
@@ -328,7 +362,12 @@ export async function acaoAutenticarGoogle(
     await definirCookieSessao(token);
 
     let destino = callbackUrl;
-    if (!destino || destino === "/" || destino.startsWith("/entrar")) {
+    if (ehNovoUtilizador && utilizador.funcao !== "ADMINISTRADOR") {
+      destino =
+        utilizador.funcao === "PROFESSOR"
+          ? "/portal-professor/perfil?onboarding=1"
+          : "/portal-encarregado/perfil?onboarding=1";
+    } else if (!destino || destino === "/" || destino.startsWith("/entrar")) {
       switch (utilizador.funcao) {
         case "ADMINISTRADOR":
           destino = "/administracao";
@@ -404,6 +443,18 @@ export async function acaoSolicitarRecuperacaoSenha(
   }
 
   const emailNormalizado = validacao.data.email.toLowerCase().trim();
+  const ip = await obterIpCliente();
+  const limiteRecuperacao = verificarLimiteTentativas(
+    `recuperar-pedir:${ip}:${emailNormalizado}`,
+    5,
+    30 * 60 * 1000,
+  );
+  if (!limiteRecuperacao.permitido) {
+    return {
+      sucesso: false,
+      mensagem: `Demasiados pedidos de recuperação. Aguarde ${limiteRecuperacao.minutosRestantes} minuto(s) e tente novamente.`,
+    };
+  }
 
   try {
     const utilizador = await baseDados.utilizador.findUnique({
@@ -435,7 +486,10 @@ export async function acaoSolicitarRecuperacaoSenha(
       sucesso: true,
       mensagem: `Enviámos um código de 6 dígitos e o link de recuperação para ${utilizador.email}.`,
       codigoDemonstracao:
-        resultadoEmail.metodo === "SIMULADO_DEV" ? codigo : undefined,
+        process.env.NODE_ENV !== "production" &&
+        resultadoEmail.metodo === "SIMULADO_DEV"
+          ? codigo
+          : undefined,
       metodoEnvio: resultadoEmail.metodo,
     };
   } catch (erro) {
@@ -466,6 +520,19 @@ export async function acaoRedefinirPalavraPasse(
 
   const { email, codigoOuToken, novaPalavraPasse } = validacao.data;
   const emailNormalizado = email.toLowerCase().trim();
+  const ip = await obterIpCliente();
+  const chaveLimiteReset = `recuperar-validar:${ip}:${emailNormalizado}`;
+  const limiteReset = verificarLimiteTentativas(
+    chaveLimiteReset,
+    5,
+    15 * 60 * 1000,
+  );
+  if (!limiteReset.permitido) {
+    return {
+      sucesso: false,
+      mensagem: `Demasiadas tentativas inválidas de código. Aguarde ${limiteReset.minutosRestantes} minuto(s) antes de tentar novamente.`,
+    };
+  }
 
   try {
     const utilizador = await baseDados.utilizador.findUnique({

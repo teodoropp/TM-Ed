@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { redirect } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { Award } from "lucide-react";
 import { obterUtilizadorAutenticado } from "@/modulos/autenticacao/consultas";
 import { obterPerfilProfessorLogado } from "@/modulos/professores/consultas";
 import { obterPropostasProfessor } from "@/modulos/pedidos/consultas";
@@ -30,6 +30,9 @@ export default async function PaginaPropostasProfessor() {
     id: p.id,
     pontuacaoMatching: p.pontuacaoMatching,
     remuneracaoPorAulaKz: p.remuneracaoPorAulaKz,
+    remuneracaoActualKz: Math.max(0, p.remuneracaoMensalPrevistaKz - p.aumentoMensalKz),
+    aumentoMensalKz: p.aumentoMensalKz,
+    remuneracaoMensalPrevistaKz: p.remuneracaoMensalPrevistaKz,
     estado: p.estado,
     motivoRecusa: p.motivoRecusa,
     expiraEm: p.expiraEm,
@@ -68,7 +71,7 @@ export default async function PaginaPropostasProfessor() {
       <CabecalhoPaginaProfessor
         titulo="Propostas de Novos Alunos"
         descricao="Analise as oportunidades de tutoria recomendadas pelo algoritmo de compatibilidade e aceite novos acompanhamentos."
-        icone={Sparkles}
+        icone={Award}
       />
 
       <ListaPropostasProfessor propostas={propostasFormatadas} />

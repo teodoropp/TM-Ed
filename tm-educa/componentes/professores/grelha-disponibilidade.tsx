@@ -112,8 +112,8 @@ export function GrelhaDisponibilidade({
       )}
 
       {mensagemSucesso && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+        <div className="flex items-center gap-3 rounded-xl border border-[#FF2D75]/30 bg-[#FF2D75]/5 p-4 text-sm text-[#0A192F] dark:border-[#FF2D75]/40/60 dark:bg-[#FF2D75]/15/40 dark:text-[#FF2D75]">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#FF2D75]" />
           <p>{mensagemSucesso}</p>
         </div>
       )}

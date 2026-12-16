@@ -12,7 +12,7 @@ import {
   Inbox,
   DollarSign,
   TrendingUp,
-  Sparkles,
+  Award,
   ArrowUpRight,
   BookOpen,
   UserCheck,
@@ -31,6 +31,10 @@ import { Botao } from "@/componentes/ui/botao";
 import { Badge } from "@/componentes/ui/badge";
 import { Cartao, CartaoCabecalho, CartaoTitulo, CartaoDescricao, CartaoConteudo } from "@/componentes/ui/cartao";
 import { CabecalhoPaginaProfessor } from "@/componentes/professores/CabecalhoPaginaProfessor";
+import {
+  InicioProfessorMobile,
+  type AulaProfessorMovel,
+} from "@/componentes/mobile/InicioProfessorMobile";
 
 export const metadata = {
   title: "Painel do Professor | TM-Educa",
@@ -91,7 +95,7 @@ export default async function PaginaDashboardProfessor() {
       valor: aulasHoje.length,
       detalhe: aulasHoje.length === 0 ? "Sem aulas hoje" : "Sessões marcadas",
       icone: Calendar,
-      tom: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      tom: "bg-[#FF2D75]/10 text-[#FF2D75] dark:text-[#FF2D75]",
       href: "/portal-professor/agenda",
     },
     {
@@ -122,8 +126,51 @@ export default async function PaginaDashboardProfessor() {
 
   const primeiroNome = utilizador.nomeCompleto.split(" ")[0];
 
+  /* ------------------------------------------------ dados da vista móvel */
+
+  const paraMovel = (aula: (typeof aulas)[number]): AulaProfessorMovel => ({
+    id: aula.id,
+    dataHoraInicio: aula.dataHoraInicio,
+    duracaoMinutos: aula.duracaoMinutos,
+    estado: aula.estado,
+    aluno: aula.acompanhamento.aluno.nomeCompleto,
+    disciplina: aula.acompanhamento.disciplina.nome,
+    modalidade: aula.acompanhamento.modalidade,
+    local: aula.acompanhamento.encarregado?.municipio
+      ? `${aula.acompanhamento.encarregado.municipio}${
+          aula.acompanhamento.encarregado.bairro
+            ? `, ${aula.acompanhamento.encarregado.bairro}`
+            : ""
+        }`
+      : null,
+  });
+
+  const aulasPorSumariar = aulas.filter(
+    (a) => a.estado === "Agendada" && new Date(a.dataHoraFim) < agora,
+  );
+
   return (
     <div className="space-y-6 portal-tipografia">
+      {/* TELEMÓVEL */}
+      <div className="lg:hidden">
+        <InicioProfessorMobile
+          primeiroNome={primeiroNome}
+          aulasHoje={aulasHoje
+            .slice()
+            .sort(
+              (a, b) =>
+                new Date(a.dataHoraInicio).getTime() - new Date(b.dataHoraInicio).getTime(),
+            )
+            .map(paraMovel)}
+          proximasAulas={proximasAulas.map(paraMovel)}
+          porSumariar={aulasPorSumariar.map(paraMovel)}
+          propostasPendentes={propostasPendentes.length}
+          totalAlunos={idsAlunos.size}
+          totalLiquidado={formatarKz(totalRecebidoHistorico)}
+        />
+      </div>
+
+      <div className="hidden space-y-6 lg:block">
       {/* CABEÇALHO PADRONIZADO */}
       <CabecalhoPaginaProfessor
         titulo="Painel do Explicador"
@@ -132,7 +179,7 @@ export default async function PaginaDashboardProfessor() {
         acoes={
           <div className="flex flex-wrap items-center gap-2.5">
             <Link href="/portal-professor/agenda">
-              <Botao className="gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-[5px] shadow-xs text-xs font-normal">
+              <Botao className="gap-2 bg-gradient-to-r from-[#FF2D75] to-[#e11d62] hover:from-emerald-700 hover:to-[#e11d62] text-white rounded-[5px] shadow-xs text-xs font-normal">
                 <Calendar className="h-4 w-4" />
                 Minha Agenda
               </Botao>
@@ -148,7 +195,7 @@ export default async function PaginaDashboardProfessor() {
           {/* Efeitos de Iluminação Suave */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-[#FF2D75]/15 blur-3xl"
           />
           <div
             aria-hidden="true"
@@ -159,7 +206,7 @@ export default async function PaginaDashboardProfessor() {
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-[5px] bg-white/10 px-3 py-1 text-[11px] font-normal uppercase tracking-wider text-white backdrop-blur-md ring-1 ring-white/15">
-                  <Sparkles className="h-3 w-3 text-emerald-400" />
+                  <Award className="h-3 w-3 text-[#FF2D75]" />
                   Corpo Docente TM-Educa
                 </span>
                 <Badge variante="sucesso" className="rounded-[5px] px-2.5 text-[11px] font-normal">
@@ -180,7 +227,7 @@ export default async function PaginaDashboardProfessor() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link href="/portal-professor/aulas">
-                <Botao className="gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-md rounded-[5px] text-xs font-normal">
+                <Botao className="gap-2 bg-gradient-to-r from-[#FF2D75] to-[#e11d62] hover:from-emerald-700 hover:to-[#e11d62] text-white shadow-md rounded-[5px] text-xs font-normal">
                   <GraduationCap className="h-4 w-4" />
                   Minhas Aulas
                 </Botao>
@@ -261,12 +308,12 @@ export default async function PaginaDashboardProfessor() {
         <div className="lg:col-span-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-emerald-600" />
+              <Calendar className="h-4 w-4 text-[#FF2D75]" />
               Aulas para Hoje ({aulasHoje.length})
             </h3>
             <Link
               href="/portal-professor/agenda"
-              className="text-xs font-normal text-emerald-600 hover:text-emerald-700 transition-colors dark:text-emerald-400"
+              className="text-xs font-normal text-[#FF2D75] hover:text-[#FF2D75] transition-colors dark:text-[#FF2D75]"
             >
               Ver calendário completo →
             </Link>
@@ -274,7 +321,7 @@ export default async function PaginaDashboardProfessor() {
 
           {aulasHoje.length === 0 ? (
             <div className="rounded-[5px] border border-dashed border-slate-200/80 bg-white/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/60">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500 mb-2" />
+              <CheckCircle2 className="mx-auto h-8 w-8 text-[#FF2D75] mb-2" />
               <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
                 Sem sessões previstas para hoje!
               </p>
@@ -312,7 +359,7 @@ export default async function PaginaDashboardProfessor() {
 
                       {aula.acompanhamento.encarregado?.municipio && (
                         <p className="text-[11px] text-slate-500 flex items-center gap-1 font-normal">
-                          <MapPin className="h-3 w-3 text-emerald-600" />
+                          <MapPin className="h-3 w-3 text-[#FF2D75]" />
                           {aula.acompanhamento.encarregado.municipio}
                           {aula.acompanhamento.encarregado.bairro ? `, ${aula.acompanhamento.encarregado.bairro}` : ""}
                         </p>
@@ -320,13 +367,13 @@ export default async function PaginaDashboardProfessor() {
                     </div>
 
                     {aula.estado === "Realizada" ? (
-                      <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 font-normal rounded-[5px] text-xs">
+                      <Badge className="bg-[#FF2D75]/15 text-[#FF2D75] dark:text-[#FF2D75] border-[#FF2D75]/30 font-normal rounded-[5px] text-xs">
                         <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
                         Realizada
                       </Badge>
                     ) : (
                       <Link href={`/portal-professor/aulas`}>
-                        <Botao tamanho="sm" className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-[5px] shadow-xs">
+                        <Botao tamanho="sm" className="gap-1.5 text-xs bg-[#FF2D75] hover:bg-[#e11d62] text-white rounded-[5px] shadow-xs">
                           <BookOpen className="h-3.5 w-3.5" />
                           Sumário
                         </Botao>
@@ -343,12 +390,12 @@ export default async function PaginaDashboardProfessor() {
         <div className="lg:col-span-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <Clock className="h-4 w-4 text-emerald-600" />
+              <Clock className="h-4 w-4 text-[#FF2D75]" />
               Próximas Sessões
             </h3>
             <Link
               href="/portal-professor/aulas"
-              className="text-xs font-normal text-emerald-600 hover:text-emerald-700 transition-colors dark:text-emerald-400"
+              className="text-xs font-normal text-[#FF2D75] hover:text-[#FF2D75] transition-colors dark:text-[#FF2D75]"
             >
               Ver todas as aulas →
             </Link>
@@ -390,7 +437,7 @@ export default async function PaginaDashboardProfessor() {
                     </div>
 
                     <Link href="/portal-professor/aulas">
-                      <span className="text-[11px] font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
+                      <span className="text-[11px] font-medium text-[#FF2D75] hover:text-[#FF2D75] dark:text-[#FF2D75]">
                         Detalhes →
                       </span>
                     </Link>
@@ -401,6 +448,7 @@ export default async function PaginaDashboardProfessor() {
           )}
         </div>
       </section>
+      </div>
     </div>
   );
 }

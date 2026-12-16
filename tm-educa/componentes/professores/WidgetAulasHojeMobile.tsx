@@ -6,7 +6,7 @@ import {
   MapPin,
   CheckCircle2,
   ChevronRight,
-  Sparkles,
+  Award,
   Smartphone,
 } from "lucide-react";
 import { Botao } from "@/componentes/ui/botao";
@@ -44,12 +44,12 @@ export function WidgetAulasHojeMobile({ aulas }: WidgetAulasHojeMobileProps) {
   return (
     <div className="bg-gradient-to-br from-emerald-900 to-slate-900 rounded-3xl p-5 sm:p-6 text-white shadow-xl border border-emerald-700/40 relative overflow-hidden">
       {/* Detalhe de fundo */}
-      <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-[#FF2D75]/10 rounded-full blur-2xl pointer-events-none" />
 
       {/* Cabeçalho do Widget */}
       <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-4 mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-400/30">
+          <div className="w-10 h-10 rounded-2xl bg-[#FF2D75]/20 text-[#FF2D75] flex items-center justify-center border border-[#FF2D75]/50/30">
             <Smartphone className="w-5 h-5" />
           </div>
           <div>
@@ -69,7 +69,7 @@ export function WidgetAulasHojeMobile({ aulas }: WidgetAulasHojeMobileProps) {
           <Botao
             variante="fantasma"
             tamanho="sm"
-            className="text-xs text-emerald-300 hover:text-white hover:bg-emerald-800/40 hidden sm:flex items-center gap-1"
+            className="text-xs text-[#FF2D75] hover:text-white hover:bg-emerald-800/40 hidden sm:flex items-center gap-1"
           >
             Ver todas
             <ChevronRight className="w-4 h-4" />
@@ -80,7 +80,7 @@ export function WidgetAulasHojeMobile({ aulas }: WidgetAulasHojeMobileProps) {
       {/* Conteúdo */}
       {aulas.length === 0 ? (
         <div className="py-8 text-center text-emerald-200/70 space-y-2">
-          <CheckCircle2 className="w-10 h-10 text-emerald-400/60 mx-auto" />
+          <CheckCircle2 className="w-10 h-10 text-[#FF2D75]/60 mx-auto" />
           <p className="text-sm font-semibold">Sem aulas agendadas para hoje.</p>
           <p className="text-xs text-emerald-200/50">
             Aproveite para rever o cronograma semanal na aba Agenda ou submeter a sua disponibilidade.
@@ -103,7 +103,7 @@ export function WidgetAulasHojeMobile({ aulas }: WidgetAulasHojeMobileProps) {
             return (
               <div
                 key={aula.id}
-                className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 hover:border-emerald-400/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 hover:border-[#FF2D75]/50/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -124,7 +124,7 @@ export function WidgetAulasHojeMobile({ aulas }: WidgetAulasHojeMobileProps) {
 
                   <h4 className="text-sm font-extrabold text-white">
                     {aula.acompanhamento.aluno.nomeCompleto} —{" "}
-                    <span className="text-emerald-300">
+                    <span className="text-[#FF2D75]">
                       {aula.acompanhamento.disciplina.nome}
                     </span>
                   </h4>
@@ -148,7 +148,7 @@ export function WidgetAulasHojeMobile({ aulas }: WidgetAulasHojeMobileProps) {
                       tamanho="sm"
                       className="w-full sm:w-auto text-xs font-bold gap-1.5"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Award className="w-3.5 h-3.5" />
                       {aula.estado === "Realizada" ? "Ver Sumário" : "Dar Presença & Sumário"}
                     </Botao>
                   </Link>

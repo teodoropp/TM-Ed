@@ -23,7 +23,7 @@ const TONS = {
     icone: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
   },
   sucesso: {
-    icone: "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400",
+    icone: "bg-[#FF2D75]/10 text-[#FF2D75] dark:bg-[#FF2D75]/15/60 dark:text-[#FF2D75]",
   },
   aviso: {
     icone: "bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
@@ -55,7 +55,7 @@ export function EstadoVazioPais({
         className={cn(
           "flex h-16 w-16 items-center justify-center rounded-2xl ring-1 shadow-sm transition-transform duration-300 hover:scale-105",
           tom === "sucesso"
-            ? "bg-emerald-50 text-emerald-600 ring-emerald-500/20 dark:bg-emerald-950/40 dark:text-emerald-400 dark:ring-emerald-500/30"
+            ? "bg-[#FF2D75]/5 text-[#FF2D75] ring-[#FF2D75]/20 dark:bg-[#FF2D75]/15/40 dark:text-[#FF2D75] dark:ring-[#FF2D75]/30"
             : tom === "aviso"
             ? "bg-amber-50 text-amber-600 ring-amber-500/20 dark:bg-amber-950/40 dark:text-amber-400 dark:ring-amber-500/30"
             : "bg-slate-100 text-slate-500 ring-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700"

@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from "react";
 import { acaoCriarPedido } from "@/modulos/pedidos/acoes";
 import { formatarKz, calcularEstimativaMultiplosServicos } from "@/regras/calculo-preco";
-import { Cartao, CartaoConteudo, CartaoCabecalho, CartaoTitulo, CartaoDescricao } from "@/componentes/ui/cartao";
 import { Botao } from "@/componentes/ui/botao";
 import { Input } from "@/componentes/ui/input";
 import { ModalidadeAula, ObjetivoPedagogico } from "@prisma/client";
@@ -11,13 +10,15 @@ import {
   GraduationCap,
   BookOpen,
   MapPin,
-  Clock,
-  Calendar,
+  CalendarClock,
   CheckCircle2,
+  Info,
   Loader2,
   Check,
-  ChevronDown,
   FileText,
+  Wallet,
+  Target,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -115,6 +116,128 @@ function calcularHoraFim(horaInicio: string, duracaoMinutos: number): string {
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
 
+/** Formata a duração em horas e minutos (ex.: 45 min, 1h, 1h 30min). */
+function formatarDuracaoHorasMinutos(minutos: number): string {
+  const horas = Math.floor(minutos / 60);
+  const mins = minutos % 60;
+  if (horas === 0) return `${mins} min`;
+  if (mins === 0) return `${horas}h`;
+  return `${horas}h ${mins}min`;
+}
+
+const ROTULO = "block text-xs font-medium text-slate-700 dark:text-slate-300";
+const CAMPO =
+  "mt-1.5 h-10 w-full rounded-[5px] border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-[#FF2D75] focus:ring-1 focus:ring-[#FF2D75]/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white";
+const CAIXA_TEXTO =
+  "mt-1.5 w-full resize-none rounded-[5px] border border-slate-300 bg-white p-3 text-sm text-slate-900 outline-none focus:border-[#FF2D75] focus:ring-1 focus:ring-[#FF2D75]/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white";
+
+/** Botão de escolha dentro de uma grelha de largura fixa. */
+function Escolha({
+  activo,
+  rotulo,
+  titulo,
+  aoClicar,
+  desactivado,
+}: {
+  activo: boolean;
+  rotulo: string;
+  titulo?: string;
+  aoClicar: () => void;
+  desactivado?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={aoClicar}
+      aria-pressed={activo}
+      title={titulo}
+      disabled={desactivado}
+      className={cn(
+        "flex h-9 items-center justify-center gap-1.5 rounded-[5px] border px-2 text-xs tabular-nums transition-colors",
+        activo
+          ? "border-[#FF2D75] bg-[#FF2D75]/10 font-medium text-[#FF2D75]"
+          : "border-slate-200 text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300"
+      )}
+    >
+      {activo && <Check className="h-3 w-3 shrink-0" strokeWidth={3} />}
+      <span className="truncate">{rotulo}</span>
+    </button>
+  );
+}
+
+/** Opção larga, com título e nota. */
+function Opcao({
+  activo,
+  titulo,
+  nota,
+  aoClicar,
+}: {
+  activo: boolean;
+  titulo: string;
+  nota?: string;
+  aoClicar: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={aoClicar}
+      aria-pressed={activo}
+      className={cn(
+        "flex items-start gap-2.5 rounded-[5px] border px-3 py-2.5 text-left transition-colors",
+        activo ? "border-[#FF2D75] bg-[#FF2D75]/5" : "border-slate-200 hover:border-slate-300 dark:border-slate-700"
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
+          activo ? "border-[#FF2D75] bg-[#FF2D75] text-white" : "border-slate-300 dark:border-slate-600"
+        )}
+      >
+        {activo && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[13px] font-medium text-slate-900 dark:text-white">{titulo}</span>
+        {nota && <span className="block text-[11px] text-slate-500 dark:text-slate-400">{nota}</span>}
+      </span>
+    </button>
+  );
+}
+
+/** Passo numerado do pedido, com o mesmo cabeçalho de 52 px em toda a secção. */
+function Passo({
+  numero,
+  icone: Icone,
+  titulo,
+  nota,
+  children,
+}: {
+  numero: number;
+  icone: LucideIcon;
+  titulo: string;
+  nota: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-[5px] border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-slate-100 px-5 dark:border-slate-800">
+        <span
+          aria-hidden="true"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+        >
+          <Icone className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{titulo}</p>
+          <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{nota}</p>
+        </div>
+        <span className="shrink-0 text-[11px] tabular-nums text-slate-400">{numero} de 4</span>
+      </div>
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
+
 export function FormularioPedido({
   alunos,
   disciplinas,
@@ -138,8 +261,6 @@ export function FormularioPedido({
   );
   /** Disciplinas extra escritas pelo pai (II Ciclo — cursos diferentes). */
   const [disciplinasAdicionais, setDisciplinasAdicionais] = useState<string>("");
-  const [menuDisciplinasAberto, setMenuDisciplinasAberto] = useState(false);
-  const refMenuDisciplinas = React.useRef<HTMLDivElement>(null);
   const [modalidade, setModalidade] = useState<ModalidadeAula>(ModalidadeAula.Domicilio);
   const [duracaoMinutos, setDuracaoMinutos] = useState<number>(60);
   const [frequenciaSemanal, setFrequenciaSemanal] = useState<number>(3);
@@ -194,31 +315,6 @@ export function FormularioPedido({
     if (!ehIIciclo) return disciplinas;
     return disciplinas.filter((d) => NUCLEO_II_CICLO.includes(d.nome));
   }, [disciplinas, ehIIciclo]);
-
-  /** Fecha o menu de disciplinas ao clicar fora ou ao premir ESC. */
-  React.useEffect(() => {
-    if (!menuDisciplinasAberto) return;
-
-    function aoClicarFora(evento: MouseEvent) {
-      if (
-        refMenuDisciplinas.current &&
-        !refMenuDisciplinas.current.contains(evento.target as Node)
-      ) {
-        setMenuDisciplinasAberto(false);
-      }
-    }
-
-    function aoPremirEsc(evento: KeyboardEvent) {
-      if (evento.key === "Escape") setMenuDisciplinasAberto(false);
-    }
-
-    document.addEventListener("mousedown", aoClicarFora);
-    document.addEventListener("keydown", aoPremirEsc);
-    return () => {
-      document.removeEventListener("mousedown", aoClicarFora);
-      document.removeEventListener("keydown", aoPremirEsc);
-    };
-  }, [menuDisciplinasAberto]);
 
   /**
    * Ao trocar de ano escolar, as disciplinas seleccionadas são reconciliadas
@@ -404,703 +500,461 @@ export function FormularioPedido({
     }
   }
 
-  const classeSelect =
-    "w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none";
+  /** Avisos mostrados no resumo, antes de submeter. */
+  const avisos = useMemo(() => {
+    const lista: string[] = [];
+    if (diasSelecionados.length < frequenciaSemanal) {
+      lista.push(
+        `Escolheu ${frequenciaSemanal} aulas por semana mas apenas ${diasSelecionados.length} dia${
+          diasSelecionados.length === 1 ? "" : "s"
+        }.`
+      );
+    }
+    if (disciplinasEfectivas.length === 0) lista.push("Escolha pelo menos uma disciplina.");
+    if (precoAulaUnitario === 0) lista.push("Este ano escolar ainda não tem preço definido para esta duração.");
+    if (modalidade === ModalidadeAula.Domicilio && !bairro.trim()) lista.push("Indique o bairro para as aulas ao domicílio.");
+    return lista;
+  }, [diasSelecionados, frequenciaSemanal, disciplinasEfectivas, precoAulaUnitario, modalidade, bairro]);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      {/* 1. Filho, Ano e Disciplinas */}
-      <Cartao className="border-slate-200 dark:border-slate-800">
-        <CartaoCabecalho>
-          <div className="flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-emerald-600" />
-            <CartaoTitulo className="text-base font-bold">
-              1. Filho, Ano e Disciplinas
-            </CartaoTitulo>
-          </div>
-          <CartaoDescricao>
-            Indique quem recebe o apoio, em que ano escolar e em que matérias.
-            Pode escolher várias disciplinas de uma vez.
-          </CartaoDescricao>
-        </CartaoCabecalho>
-        <CartaoConteudo className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Filho *
-              </label>
-              <select
-                value={alunoId}
-                onChange={(e) => aoSelecionarAluno(e.target.value)}
-                className={classeSelect}
-                required
-              >
-                {alunos.map((aluno) => (
-                  <option key={aluno.id} value={aluno.id}>
-                    {aluno.nomeCompleto}
-                  </option>
-                ))}
-              </select>
-            </div>
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* ---------- PASSOS ---------- */}
+      <div className="flex flex-col gap-5 lg:col-span-8">
+        <Passo numero={1} icone={GraduationCap} titulo="Aluno e disciplinas" nota="Quem recebe o apoio e em que matérias">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="pedido-filho" className={ROTULO}>
+                  Filho <span className="text-[#FF2D75]">*</span>
+                </label>
+                <select
+                  id="pedido-filho"
+                  value={alunoId}
+                  onChange={(e) => aoSelecionarAluno(e.target.value)}
+                  className={CAMPO}
+                  required
+                >
+                  {alunos.map((aluno) => (
+                    <option key={aluno.id} value={aluno.id}>
+                      {aluno.nomeCompleto} · {aluno.anoEscolar}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Ano Escolar *
-              </label>
-              <select
-                value={anoEscolarId}
-                onChange={(e) => setAnoEscolarId(e.target.value)}
-                className={classeSelect}
-                required
-              >
-                {precosPorAno.map((ano) => (
-                  <option key={ano.anoId} value={ano.anoId}>
-                    {ano.anoNome}
-                    {ano.cicloNome ? ` — ${ano.cicloNome}` : ""}
-                  </option>
-                ))}
-              </select>
-              <p className="text-[11px] text-slate-500">
-                {anoDoFilho && anoDoFilho !== anoSelecionado?.anoNome
-                  ? `O perfil do filho indica "${anoDoFilho}".`
-                  : "Define o preço por aula e o total mensal."}
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {ehIIciclo ? "Núcleo Curricular *" : "Disciplinas Curriculares *"}
-              </label>
-              <p className="text-[11px] text-slate-500">
-                {ehIIciclo
-                  ? "No II Ciclo, todos seguem Matemática, Física e Português. As restantes disciplinas do curso são indicadas abaixo."
-                  : "Por defeito, o pedido inclui todas as disciplinas. Escolha \"Personalizar\" para indicar apenas as pretendidas."}
-              </p>
-            </div>
-          </div>
-
-          {/* DROPDOWN MULTI-SELECT DE DISCIPLINAS */}
-          <div className="relative" ref={refMenuDisciplinas}>
-            <button
-              type="button"
-              onClick={() => setMenuDisciplinasAberto((aberto) => !aberto)}
-              aria-haspopup="listbox"
-              aria-expanded={menuDisciplinasAberto}
-              className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-left text-sm font-medium transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            >
-              <span className="min-w-0 truncate">
-                {modoDisciplinas === "todas"
-                  ? ehIIciclo
-                    ? "Todo o núcleo curricular"
-                    : "Todas as disciplinas"
-                  : disciplinasSelecionadas.length === 0
-                  ? "Seleccione as disciplinas"
-                  : disciplinasSelecionadas.length === 1
-                  ? disciplinas.find((d) => d.id === disciplinasSelecionadas[0])?.nome
-                  : `${disciplinasSelecionadas.length} disciplinas seleccionadas`}
-              </span>
-
-              <span className="flex shrink-0 items-center gap-2">
-                {modoDisciplinas === "todas" ? (
-                  <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                    {disciplinasDisponiveis.length}
-                  </span>
-                ) : (
-                  disciplinasSelecionadas.length > 0 && (
-                    <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                      {disciplinasSelecionadas.length}
-                    </span>
-                  )
+              <div>
+                <label htmlFor="pedido-ano" className={ROTULO}>
+                  Ano escolar do apoio <span className="text-[#FF2D75]">*</span>
+                </label>
+                <select
+                  id="pedido-ano"
+                  value={anoEscolarId}
+                  onChange={(e) => setAnoEscolarId(e.target.value)}
+                  className={CAMPO}
+                  required
+                >
+                  {precosPorAno.map((ano) => (
+                    <option key={ano.anoId} value={ano.anoId}>
+                      {ano.anoNome}
+                      {ano.cicloNome ? ` · ${ano.cicloNome}` : ""}
+                    </option>
+                  ))}
+                </select>
+                {anoDoFilho && anoSelecionado && anoSelecionado.anoNome !== anoDoFilho && (
+                  <p className="mt-1.5 text-[11px] text-amber-700 dark:text-amber-400">
+                    O perfil do filho diz {anoDoFilho}. Está a pedir apoio para outro ano.
+                  </p>
                 )}
-                <ChevronDown
-                  className={cn(
-                    "h-4 w-4 text-slate-400 transition-transform duration-200",
-                    menuDisciplinasAberto && "rotate-180"
-                  )}
+              </div>
+            </div>
+
+            <div>
+              <span className={ROTULO}>
+                Disciplinas <span className="text-[#FF2D75]">*</span>
+              </span>
+              <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Opcao
+                  activo={modoDisciplinas === "todas"}
+                  titulo="Todas as disciplinas"
+                  nota={`As ${disciplinasDisponiveis.length} do plano curricular`}
+                  aoClicar={() => definirModoDisciplinas("todas")}
                 />
-              </span>
-            </button>
+                <Opcao
+                  activo={modoDisciplinas === "personalizar"}
+                  titulo="Escolher disciplinas"
+                  nota="Seleccionar apenas algumas"
+                  aoClicar={() => definirModoDisciplinas("personalizar")}
+                />
+              </div>
 
-            {menuDisciplinasAberto && (
-              <div className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                {/* DUAS OPCÕES: TODAS OU PERSONALIZAR */}
-                <div className="border-b border-slate-100 p-1.5 dark:border-slate-800">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={modoDisciplinas === "todas"}
-                    onClick={() => definirModoDisciplinas("todas")}
-                    className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors ${
-                      modoDisciplinas === "todas"
-                        ? "bg-emerald-50 dark:bg-emerald-950/40"
-                        : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                    }`}
-                  >
-                    <span
-                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                        modoDisciplinas === "todas"
-                          ? "border-emerald-600"
-                          : "border-slate-300 dark:border-slate-600"
-                      }`}
-                    >
-                      {modoDisciplinas === "todas" && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-slate-900 dark:text-white">
-                        {ehIIciclo ? "Todo o núcleo curricular" : "Todas as disciplinas"}
-                      </span>
-                      <span className="block text-[10px] text-slate-500">
-                        {disciplinasDisponiveis.length} disciplinas do catálogo
-                      </span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={modoDisciplinas === "personalizar"}
-                    onClick={() => definirModoDisciplinas("personalizar")}
-                    className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors ${
-                      modoDisciplinas === "personalizar"
-                        ? "bg-emerald-50 dark:bg-emerald-950/40"
-                        : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                    }`}
-                  >
-                    <span
-                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                        modoDisciplinas === "personalizar"
-                          ? "border-emerald-600"
-                          : "border-slate-300 dark:border-slate-600"
-                      }`}
-                    >
-                      {modoDisciplinas === "personalizar" && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-slate-900 dark:text-white">
-                        Personalizar selecção
-                      </span>
-                      <span className="block text-[10px] text-slate-500">
-                        Escolher apenas as disciplinas pretendidas
-                      </span>
-                    </span>
-                  </button>
+              {modoDisciplinas === "personalizar" && (
+                <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {disciplinasDisponiveis.map((disciplina) => (
+                    <Escolha
+                      key={disciplina.id}
+                      activo={disciplinasSelecionadas.includes(disciplina.id)}
+                      rotulo={disciplina.nome}
+                      titulo={disciplina.nome}
+                      aoClicar={() => alternarDisciplina(disciplina.id)}
+                    />
+                  ))}
                 </div>
+              )}
 
-                {/* LISTA DE DISCIPLINAS (MODO PERSONALIZAR) */}
-                {modoDisciplinas === "personalizar" && (
-                  <>
-                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/50">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDisciplinasSelecionadas(
-                            disciplinasDisponiveis.map((d) => d.id)
-                          )
-                        }
-                        className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
-                      >
-                        Seleccionar todas
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDisciplinasSelecionadas([])}
-                        className="text-[11px] font-semibold text-slate-500 hover:underline dark:text-slate-400"
-                      >
-                        Limpar
-                      </button>
-                    </div>
+              <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                <Info aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0" />
+                O valor é fixado por ano de escolaridade. Escolher mais disciplinas não aumenta a mensalidade.
+              </p>
+            </div>
 
-                    <ul
-                      role="listbox"
-                      aria-multiselectable="true"
-                      className="sem-barra max-h-56 overflow-y-auto py-1"
-                    >
-                      {disciplinasDisponiveis.map((disc) => {
-                        const selecionada = disciplinasSelecionadas.includes(disc.id);
-                        return (
-                          <li key={disc.id} role="option" aria-selected={selecionada}>
-                            <button
-                              type="button"
-                              onClick={() => alternarDisciplina(disc.id)}
-                              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                            >
-                              <span
-                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
-                                  selecionada
-                                    ? "border-emerald-600 bg-emerald-600 text-white"
-                                    : "border-slate-300 dark:border-slate-600"
-                                }`}
-                              >
-                                {selecionada && <Check className="h-3 w-3" />}
-                              </span>
-                              <span
-                                className={
-                                  selecionada
-                                    ? "font-medium text-slate-900 dark:text-white"
-                                    : "text-slate-600 dark:text-slate-300"
-                                }
-                              >
-                                {disc.nome}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </>
-                )}
+            {ehIIciclo && (
+              <div>
+                <label htmlFor="pedido-adicionais" className={ROTULO}>
+                  Outras disciplinas do curso
+                </label>
+                <Input
+                  id="pedido-adicionais"
+                  value={disciplinasAdicionais}
+                  onChange={(e) => setDisciplinasAdicionais(e.target.value)}
+                  placeholder="Ex.: Desenho, Economia, Biologia"
+                  className="mt-1.5"
+                />
+                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  No II Ciclo só o núcleo comum é seleccionável. Escreva aqui as restantes do curso.
+                </p>
               </div>
             )}
           </div>
+        </Passo>
 
-          {/* DISCIPLINAS ADICIONAIS (II CICLO) */}
-          {ehIIciclo && (
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Outras disciplinas do curso
-              </label>
-              <textarea
-                rows={2}
-                value={disciplinasAdicionais}
-                onChange={(e) => setDisciplinasAdicionais(e.target.value)}
-                placeholder="Ex.: Economia, Geometria Técnica, Banca e Sistemas..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        <Passo numero={2} icone={MapPin} titulo="Modalidade e local" nota="Onde decorrem as sessões">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Opcao
+                activo={modalidade === ModalidadeAula.Domicilio}
+                titulo="Ao domicílio"
+                nota="O explicador desloca-se a casa, em Luanda"
+                aoClicar={() => setModalidade(ModalidadeAula.Domicilio)}
               />
-              <p className="text-[11px] text-slate-500">
-                Separe por vírgula. A coordenação pedagógica confirma estas
-                disciplinas antes da atribuição.
+              <Opcao
+                activo={modalidade === ModalidadeAula.Online}
+                titulo="Online"
+                nota="Sessões com quadro interactivo, em todo o país"
+                aoClicar={() => setModalidade(ModalidadeAula.Online)}
+              />
+            </div>
+
+            {modalidade === ModalidadeAula.Domicilio && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="pedido-municipio" className={ROTULO}>
+                    Município <span className="text-[#FF2D75]">*</span>
+                  </label>
+                  <Input
+                    id="pedido-municipio"
+                    value={municipio}
+                    onChange={(e) => setMunicipio(e.target.value)}
+                    placeholder="Ex.: Talatona"
+                    required
+                    className="mt-1.5"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pedido-bairro" className={ROTULO}>
+                    Bairro <span className="text-[#FF2D75]">*</span>
+                  </label>
+                  <Input
+                    id="pedido-bairro"
+                    value={bairro}
+                    onChange={(e) => setBairro(e.target.value)}
+                    placeholder="Ex.: Alvalade"
+                    required
+                    className="mt-1.5"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pedido-endereco" className={ROTULO}>
+                    Endereço
+                  </label>
+                  <Input
+                    id="pedido-endereco"
+                    value={endereco}
+                    onChange={(e) => setEndereco(e.target.value)}
+                    placeholder="Rua e número"
+                    className="mt-1.5"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </Passo>
+
+        <Passo numero={3} icone={CalendarClock} titulo="Horário" nota="Duração, frequência e quando">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <span className={ROTULO}>Duração por aula</span>
+                <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+                  {[60, 90, 120].map((duracao) => (
+                    <Escolha
+                      key={duracao}
+                      activo={duracaoMinutos === duracao}
+                      rotulo={formatarDuracaoHorasMinutos(duracao)}
+                      aoClicar={() => setDuracaoMinutos(duracao)}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className={ROTULO}>Aulas por semana</span>
+                <div className="mt-1.5 grid grid-cols-5 gap-1.5">
+                  {[1, 2, 3, 4, 5].map((frequencia) => (
+                    <Escolha
+                      key={frequencia}
+                      activo={frequenciaSemanal === frequencia}
+                      rotulo={String(frequencia)}
+                      aoClicar={() => setFrequenciaSemanal(frequencia)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span className={ROTULO}>Dias de preferência</span>
+              <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+                {(
+                  [
+                    ["Segunda", "Seg", "Segunda-feira"],
+                    ["Terca", "Ter", "Terça-feira"],
+                    ["Quarta", "Qua", "Quarta-feira"],
+                    ["Quinta", "Qui", "Quinta-feira"],
+                    ["Sexta", "Sex", "Sexta-feira"],
+                    ["Sabado", "Sáb", "Sábado"],
+                  ] as const
+                ).map(([valor, curto, completo]) => (
+                  <Escolha
+                    key={valor}
+                    activo={diasSelecionados.includes(valor)}
+                    rotulo={curto}
+                    titulo={completo}
+                    aoClicar={() => alternarDia(valor)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <span className={ROTULO}>Período</span>
+                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                  {PERIODOS_HORARIOS.map((periodo) => (
+                    <Escolha
+                      key={periodo.id}
+                      activo={periodoHorario === periodo.id}
+                      rotulo={periodo.rotulo}
+                      aoClicar={() => aoSelecionarPeriodo(periodo.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <span className={ROTULO}>Hora de início</span>
+                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                  {periodoSelecionado.horas.map((hora) => (
+                    <Escolha
+                      key={hora}
+                      activo={horaInicio === hora}
+                      rotulo={hora}
+                      aoClicar={() => setHoraInicio(hora)}
+                    />
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  Cada sessão termina às {horaFim}.
+                </p>
+              </div>
+            </div>
+          </div>
+        </Passo>
+
+        <Passo numero={4} icone={Target} titulo="Objectivo e notas" nota="O que se pretende do acompanhamento">
+          <div className="flex flex-col gap-4">
+            <div>
+              <span className={ROTULO}>
+                Objectivo principal <span className="text-[#FF2D75]">*</span>
+              </span>
+              <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {(
+                  [
+                    [ObjetivoPedagogico.AcompanhamentoContinuo, "Acompanhamento contínuo", "Apoio aos trabalhos de casa"],
+                    [ObjetivoPedagogico.MelhoriaNotas, "Melhoria de notas", "Subir a média no período"],
+                    [ObjetivoPedagogico.PreparacaoTestes, "Preparação para testes", "Testes e provas marcadas"],
+                    [ObjetivoPedagogico.PreparacaoExames, "Preparação para exames", "Exames nacionais e admissão"],
+                    [ObjetivoPedagogico.RecuperacaoMateria, "Recuperação de matéria", "Conteúdos em atraso"],
+                    [ObjetivoPedagogico.Outro, "Outro objectivo", "Descreva nas observações"],
+                  ] as const
+                ).map(([valor, titulo, nota]) => (
+                  <Opcao
+                    key={valor}
+                    activo={objetivo === valor}
+                    titulo={titulo}
+                    nota={nota}
+                    aoClicar={() => setObjetivo(valor)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <label htmlFor="pedido-observacoes" className={ROTULO}>
+                  Observações
+                </label>
+                <span className="text-[11px] tabular-nums text-slate-400">{observacoes.length}/500</span>
+              </div>
+              <textarea
+                id="pedido-observacoes"
+                rows={3}
+                maxLength={500}
+                value={observacoes}
+                onChange={(e) => setObservacoes(e.target.value)}
+                placeholder="Algo que o explicador deva saber antes da primeira aula."
+                className={CAIXA_TEXTO}
+              />
+            </div>
+          </div>
+        </Passo>
+      </div>
+
+      {/* ---------- RESUMO FIXO ---------- */}
+      <aside className="lg:col-span-4">
+        <div className="overflow-hidden rounded-[5px] border border-slate-200 bg-white lg:sticky lg:top-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-slate-100 px-5 dark:border-slate-800">
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+            >
+              <Wallet className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">Resumo do pedido</p>
+              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                Preço fixado por ano de escolaridade
               </p>
             </div>
-          )}
-
-          {modoDisciplinas === "personalizar" && disciplinasSelecionadas.length === 0 && (
-            <p className="text-[11px] font-medium text-rose-600">
-              Seleccione pelo menos uma disciplina para continuar.
-            </p>
-          )}
-        </CartaoConteudo>
-      </Cartao>
-
-      {/* 2. Modalidade e Localização */}
-      <Cartao className="border-slate-200 dark:border-slate-800">
-        <CartaoCabecalho>
-          <div className="flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-emerald-600" />
-            <CartaoTitulo className="text-base font-bold">2. Modalidade e Local das Aulas</CartaoTitulo>
           </div>
-          <CartaoDescricao>Onde prefere que as sessões sejam lecionadas?</CartaoDescricao>
-        </CartaoCabecalho>
-        <CartaoConteudo className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {[
-              {
-                id: ModalidadeAula.Domicilio,
-                titulo: "Ao Domicílio (Luanda)",
-                desc: "Explicador credenciado desloca-se com segurança à sua residência",
-              },
-              {
-                id: ModalidadeAula.Online,
-                titulo: "Aulas Online Interativas",
-                desc: "Sessões digitais com quadro interativo e flexibilidade para todo o país",
-              },
-            ].map((item) => (
-              <div
-                key={item.id}
-                onClick={() => setModalidade(item.id)}
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                  modalidade === item.id
-                    ? "bg-emerald-50/60 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20"
-                    : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-slate-300"
-                }`}
-              >
-                <p className="font-bold text-sm text-slate-900 dark:text-white">{item.titulo}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{item.desc}</p>
+
+          <dl className="px-5 py-1 text-xs">
+            {(
+              [
+                ["Preço por aula", formatarKz(precoAulaUnitario)],
+                ["Aulas por mês", `${totalAulasMes} (4 semanas)`],
+                ["Duração", formatarDuracaoHorasMinutos(duracaoMinutos)],
+                ["Modalidade", modalidade === ModalidadeAula.Domicilio ? "Ao domicílio" : "Online"],
+                ["Horário", `${periodoSelecionado.rotulo} · ${horaInicio} – ${horaFim}`],
+                ["Dias", diasSelecionados.length > 0 ? `${diasSelecionados.length} por semana` : "Nenhum"],
+              ] as const
+            ).map(([rotulo, valor]) => (
+              <div key={rotulo} className="flex items-center justify-between gap-3 py-2">
+                <dt className="shrink-0 text-slate-500 dark:text-slate-400">{rotulo}</dt>
+                <dd className="min-w-0 truncate text-right font-medium tabular-nums text-slate-800 dark:text-slate-200">
+                  {valor}
+                </dd>
               </div>
             ))}
-          </div>
-
-          {modalidade === ModalidadeAula.Domicilio && (
-            <div className="pt-2 grid grid-cols-1 gap-4 border-t border-slate-100 dark:border-slate-800 mt-4 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Município *
-                </label>
-                <Input
-                  value={municipio}
-                  onChange={(e) => setMunicipio(e.target.value)}
-                  placeholder="Ex: Luanda, Talatona, Kilamba Kiaxi..."
-                  required={modalidade === ModalidadeAula.Domicilio}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Bairro *
-                </label>
-                <Input
-                  value={bairro}
-                  onChange={(e) => setBairro(e.target.value)}
-                  placeholder="Ex: Alvalade, Miramar, Benfica..."
-                  required={modalidade === ModalidadeAula.Domicilio}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Endereço / Rua
-                </label>
-                <Input
-                  value={endereco}
-                  onChange={(e) => setEndereco(e.target.value)}
-                  placeholder="Ex: Rua Comandante Gika, Casa 12 (junto à escola)"
-                />
-              </div>
+            <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-slate-200 pt-3 pb-2 dark:border-slate-700">
+              <dt className="text-[13px] font-semibold text-slate-900 dark:text-white">Estimativa mensal</dt>
+              <dd className="text-lg font-semibold tabular-nums text-[#FF2D75]">
+                {formatarKz(estimativaMensalTotal)}
+              </dd>
             </div>
-          )}
-        </CartaoConteudo>
-      </Cartao>
+          </dl>
 
-      {/* 3. Duração e Horários Pretendidos */}
-      <Cartao className="border-slate-200 dark:border-slate-800">
-        <CartaoCabecalho>
-          <div className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-emerald-600" />
-            <CartaoTitulo className="text-base font-bold">3. Duração e Horários Pretendidos</CartaoTitulo>
-          </div>
-          <CartaoDescricao>Defina o ritmo pedagógico ideal para o seu filho.</CartaoDescricao>
-        </CartaoCabecalho>
-        <CartaoConteudo className="space-y-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* Duração por Aula */}
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Duração da Sessão
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { min: 60, rotulo: "1 Hora (60 min)" },
-                  { min: 90, rotulo: "1h30 (90 min)" },
-                  { min: 120, rotulo: "2 Horas (120 min)" },
-                ].map((item) => (
-                  <button
-                    key={item.min}
-                    type="button"
-                    onClick={() => setDuracaoMinutos(item.min)}
-                    className={`py-2 px-2 text-xs font-bold rounded-lg border transition-all text-center ${
-                      duracaoMinutos === item.min
-                        ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
-                        : "bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-                    }`}
+          <div className="border-t border-slate-100 px-5 py-4 dark:border-slate-800">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
+              Disciplinas abrangidas ({disciplinasEfectivas.length})
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {disciplinasEfectivas.length === 0 ? (
+                <span className="text-[11px] text-slate-400">Nenhuma escolhida</span>
+              ) : (
+                disciplinasEfectivas.map((item) => (
+                  <span
+                    key={item.id}
+                    className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                   >
-                    {item.rotulo}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Dias Úteis por Semana */}
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Dias Úteis por Semana
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {[2, 3, 4].map((freq) => (
-                  <button
-                    key={freq}
-                    type="button"
-                    onClick={() => setFrequenciaSemanal(freq)}
-                    className={`py-2 text-xs font-bold rounded-lg border transition-all text-center ${
-                      frequenciaSemanal === freq
-                        ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
-                        : "bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-                    }`}
-                  >
-                    {freq}x / semana
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Dias da Semana */}
-          <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-emerald-600" />
-              Dias de Preferência para as Aulas
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {["Segunda", "Terca", "Quarta", "Quinta", "Sexta", "Sabado"].map((dia) => {
-                const rotulos: Record<string, string> = {
-                  Segunda: "Segunda-feira",
-                  Terca: "Terça-feira",
-                  Quarta: "Quarta-feira",
-                  Quinta: "Quinta-feira",
-                  Sexta: "Sexta-feira",
-                  Sabado: "Sábado",
-                };
-                const selecionado = diasSelecionados.includes(dia);
-                return (
-                  <button
-                    key={dia}
-                    type="button"
-                    onClick={() => alternarDia(dia)}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all ${
-                      selecionado
-                        ? "bg-emerald-100 text-emerald-900 border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
-                        : "bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-                    }`}
-                  >
-                    {rotulos[dia]}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* HORÁRIO: 1) PERÍODO  2) HORA EXACTA */}
-          <div className="space-y-4 border-t border-slate-100 pt-5 dark:border-slate-800">
-            {/* Passo 1 — Período */}
-            <div className="space-y-2">
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <Clock className="h-3.5 w-3.5 text-emerald-600" />
-                Período Preferencial
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {PERIODOS_HORARIOS.map((periodo) => {
-                  const selecionado = periodoHorario === periodo.id;
-                  return (
-                    <button
-                      key={periodo.id}
-                      type="button"
-                      onClick={() => aoSelecionarPeriodo(periodo.id)}
-                      className={`rounded-lg border px-3 py-2.5 text-center transition-all ${
-                        selecionado
-                          ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20 dark:bg-emerald-950/40"
-                          : "border-slate-300 bg-white hover:border-slate-400 dark:border-slate-700 dark:bg-slate-800"
-                      }`}
-                    >
-                      <span
-                        className={`block text-xs font-bold ${
-                          selecionado
-                            ? "text-emerald-800 dark:text-emerald-300"
-                            : "text-slate-700 dark:text-slate-300"
-                        }`}
-                      >
-                        {periodo.rotulo}
-                      </span>
-                      <span className="block text-[10px] text-slate-500">
-                        {periodo.horas[0]} - {periodo.horas[periodo.horas.length - 1]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Passo 2 — Hora exacta dentro do período */}
-            <div className="space-y-2">
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <Clock className="h-3.5 w-3.5 text-emerald-600" />
-                Hora de Início da Aula
-                <span className="font-normal text-slate-400">
-                  (período: {periodoSelecionado.rotulo})
-                </span>
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {periodoSelecionado.horas.map((hora) => {
-                  const selecionado = horaInicio === hora;
-                  const fim = calcularHoraFim(hora, duracaoMinutos);
-                  return (
-                    <button
-                      key={hora}
-                      type="button"
-                      onClick={() => setHoraInicio(hora)}
-                      className={`rounded-lg border px-3 py-2 text-center transition-all ${
-                        selecionado
-                          ? "border-emerald-500 bg-emerald-600 text-white shadow-sm"
-                          : "border-slate-300 bg-white hover:border-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                      }`}
-                    >
-                      <span className="block text-sm font-bold">{hora}</span>
-                      <span
-                        className={`block text-[10px] ${
-                          selecionado ? "text-emerald-50" : "text-slate-500"
-                        }`}
-                      >
-                        até {fim}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p className="text-[11px] text-slate-500">
-                Sessão de {duracaoMinutos} min:{" "}
-                <strong className="text-slate-700 dark:text-slate-300">
-                  {horaInicio} - {horaFim}
-                </strong>{" "}
-                em {periodoSelecionado.rotulo.toLowerCase()}.
-              </p>
-            </div>
-          </div>
-        </CartaoConteudo>
-      </Cartao>
-
-      {/* 4. Objetivo Pedagógico e Observações */}
-      <Cartao className="border-slate-200 dark:border-slate-800">
-        <CartaoCabecalho>
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-emerald-600" />
-            <CartaoTitulo className="text-base font-bold">4. Foco Pedagógico</CartaoTitulo>
-          </div>
-          <CartaoDescricao>Orientações e metas para a direção pedagógica e o explicador.</CartaoDescricao>
-        </CartaoCabecalho>
-        <CartaoConteudo className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Objetivo Principal *
-            </label>
-            <select
-              value={objetivo}
-              onChange={(e) => setObjetivo(e.target.value as ObjetivoPedagogico)}
-              className={classeSelect}
-            >
-              <option value={ObjetivoPedagogico.AcompanhamentoContinuo}>Acompanhamento Contínuo e Apoio aos Trabalhos de Casa</option>
-              <option value={ObjetivoPedagogico.MelhoriaNotas}>Melhoria Rápida de Notas</option>
-              <option value={ObjetivoPedagogico.PreparacaoTestes}>Preparação Intensiva para Testes e Provas</option>
-              <option value={ObjetivoPedagogico.PreparacaoExames}>Preparação para Exames Nacionais e Admissão</option>
-              <option value={ObjetivoPedagogico.RecuperacaoMateria}>Recuperação de Matéria em Atraso</option>
-              <option value={ObjetivoPedagogico.Outro}>Outro Objetivo Específico</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Observações ou Recomendações Adicionais
-            </label>
-            <textarea
-              rows={3}
-              value={observacoes}
-              onChange={(e) => setObservacoes(e.target.value)}
-              placeholder="Ex: O aluno tem maior facilidade com geometria, mas precisa de apoio reforçado em equações..."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-            />
-          </div>
-        </CartaoConteudo>
-      </Cartao>
-
-      {/* Resumo do Investimento Oficial & Submissão */}
-      <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-slate-100 dark:to-slate-800/80 border border-emerald-200 dark:border-emerald-800/60 shadow-lg space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-200/60 dark:border-emerald-800/40 pb-5">
-          <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-              Preço Unitário Regulamentado
-            </span>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">
-              {formatarKz(precoAulaUnitario)} <span className="text-xs font-normal text-slate-500">/ aula</span>
-            </p>
-            <p className="text-xs text-slate-500">
-              {anoSelecionado?.anoNome ?? "Sem ano definido"} · {duracaoMinutos} min ·{" "}
-              {modalidade === "Domicilio" ? "Ao domicílio" : "Online"}
-            </p>
-            <p className="text-xs text-slate-500">
-              {periodoSelecionado.rotulo} · {horaInicio} - {horaFim} ·{" "}
-              {frequenciaSemanal} aulas por semana ({diasSelecionados.length} dias)
-            </p>
-          </div>
-
-          <div className="space-y-1 sm:text-right">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-              Estimativa Mensal Oficial
-            </span>
-            <p className="text-3xl font-black text-emerald-700 dark:text-emerald-400">
-              {formatarKz(estimativaMensalTotal)}
-            </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Valor fixado por ano de escolaridade · {totalAulasMes} aulas no mês (4 semanas)
-            </p>
-          </div>
-        </div>
-
-        {/* DISCIPLINAS ABRANGIDAS NO PLANO CURRICULAR */}
-        {disciplinasEfectivas.length > 0 && (
-          <div className="rounded-xl border border-emerald-200/70 bg-white/70 p-4 dark:border-emerald-800/50 dark:bg-slate-900/40 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/50 dark:border-emerald-800/40 pb-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                <BookOpen className="h-3.5 w-3.5 text-[#FF2D75]" />
-                Disciplinas Abrangidas no Plano ({disciplinasEfectivas.length})
-              </p>
-              <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                ✓ Valor único por ano (Sem custo adicional por disciplina)
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-2 pt-0.5">
-              {disciplinasEfectivas.map((item) => (
-                <span
-                  key={item.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-slate-800 dark:text-slate-200 dark:border-emerald-800/50"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                  {item.nome}
-                </span>
-              ))}
+                    {item.nome}
+                  </span>
+                ))
+              )}
               {ehIIciclo && disciplinasAdicionais && (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/70 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-900 dark:text-amber-200 dark:border-amber-800/50">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-amber-600" />
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                   + {disciplinasAdicionais}
                 </span>
               )}
             </div>
-
-            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 italic">
-              Conforme a regulamentação TM-Educa, o valor do serviço é por ano de escolaridade e carga horária semanal ({frequenciaSemanal} aulas/semana). Caso selecione uma ou mais disciplinas, o valor total mensal não se altera.
-            </p>
-          </div>
-        )}
-
-        {erro && (
-          <div className="p-3.5 rounded-lg bg-rose-50 text-rose-800 text-xs font-medium border border-rose-200">
-            {erro}
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-            <span>A submissão do pedido não obriga a pagamento imediato. A atribuição de explicador é iniciada sem custos.</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          {avisos.length > 0 && (
+            <div className="border-t border-slate-100 bg-amber-50/60 px-5 py-3 dark:border-slate-800 dark:bg-amber-950/20">
+              <ul className="flex flex-col gap-1">
+                {avisos.map((aviso) => (
+                  <li
+                    key={aviso}
+                    className="flex items-start gap-2 text-[11px] leading-4 text-amber-800 dark:text-amber-300"
+                  >
+                    <span aria-hidden="true" className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    {aviso}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {erro && (
+            <div className="border-t border-slate-100 bg-rose-50 px-5 py-3 text-[11px] font-medium text-rose-800 dark:border-slate-800 dark:bg-rose-950/30 dark:text-rose-300">
+              {erro}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2 border-t border-slate-100 p-5 dark:border-slate-800">
+            <Botao
+              type="submit"
+              disabled={aSubmeter}
+              className="h-10 w-full gap-2 rounded-[5px] bg-[#FF2D75] font-normal text-white hover:bg-[#E11D48]"
+            >
+              {aSubmeter ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  A enviar pedido...
+                </>
+              ) : (
+                "Enviar pedido"
+              )}
+            </Botao>
+
             <Botao
               type="button"
               variante="contorno"
-              tamanho="lg"
               onClick={() => setModalComprovativoAberto(true)}
               disabled={!alunoSelecionado || !anoSelecionado || disciplinasEfectivas.length === 0}
-              className="gap-2 rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-[#FF2D75] hover:text-[#FF2D75] shadow-xs"
+              className="h-9 w-full gap-2 rounded-[5px] font-normal"
             >
-              <FileText className="w-4 h-4 text-[#FF2D75]" />
-              Gerar Comprovativo PDF
+              <FileText className="h-3.5 w-3.5" />
+              Gerar comprovativo PDF
             </Botao>
 
-            <Botao type="submit" tamanho="lg" disabled={aSubmeter} className="gap-2 bg-gradient-to-r from-[#FF2D75] to-[#E11D48] hover:from-[#E11D48] hover:to-[#BE123C] text-white shadow-md rounded-xl">
-              {aSubmeter ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  A Enviar Pedido...
-                </>
-              ) : (
-                "Enviar Pedido"
-              )}
-            </Botao>
+            <p className="flex items-start gap-1.5 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+              <CheckCircle2 aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              Submeter não obriga a pagamento. A procura de explicador começa sem custos.
+            </p>
           </div>
         </div>
-      </div>
+      </aside>
 
       {modalComprovativoAberto && (
         <ModalComprovativoPedidoPDF
@@ -1110,7 +964,7 @@ export function FormularioPedido({
             numeroPedido: `COT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
             dataEmissao: new Date(),
             nomeEncarregado: "Encarregado de Educação",
-            emailEncarregado: moradaPredefinida ? undefined : undefined,
+            emailEncarregado: undefined,
             municipio,
             bairro,
             endereco,

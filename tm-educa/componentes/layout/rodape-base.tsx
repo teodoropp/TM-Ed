@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Mail, Phone, ShieldCheck, Clock, Award, Sparkles } from "lucide-react";
+import { MapPin, Mail, Phone, ShieldCheck, Clock, Award } from "lucide-react";
 import { configuracaoSite } from "@/configuracao/site";
 import { LogoTMEduca } from "@/componentes/ui/logo-tmeduca";
 

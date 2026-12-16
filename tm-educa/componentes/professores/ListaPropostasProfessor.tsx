@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Sparkles, Inbox, CheckCircle2, XCircle, Clock, Filter } from "lucide-react";
+import { Award, Inbox, CheckCircle2, XCircle, Clock, Filter } from "lucide-react";
 import {
   CartaoPropostaProfessor,
   ItemPropostaProfessor,
@@ -58,8 +58,8 @@ export function ListaPropostasProfessor({ propostas }: PropsListaPropostas) {
           onClick={() => setFiltro("Aceite")}
           className={`px-4 py-2 rounded-[5px] text-xs font-normal transition-all flex items-center gap-1.5 ${
             filtro === "Aceite"
-              ? "bg-emerald-600 text-white shadow-sm"
-              : "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20"
+              ? "bg-[#FF2D75] text-white shadow-sm"
+              : "text-[#FF2D75] dark:text-[#FF2D75] hover:bg-[#FF2D75]/5 dark:hover:bg-[#FF2D75]/15/20"
           }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -87,7 +87,7 @@ export function ListaPropostasProfessor({ propostas }: PropsListaPropostas) {
               ? "Não tem novos convites de tutoria pendentes no momento. Manter a sua disponibilidade e zonas de atendimento atualizadas aumenta as suas oportunidades!"
               : "Não existem propostas para o filtro selecionado."
           }
-          icone={Sparkles}
+          icone={Award}
           acao={
             filtro === "Pendente"
               ? {

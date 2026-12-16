@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { LogoTMEduca } from "@/componentes/ui/logo-tmeduca";
 import { formatarKz } from "@/regras/calculo-preco";
 import { Botao } from "@/componentes/ui/botao";
@@ -519,7 +520,27 @@ export function ModalComprovativoPedidoPDF({
   aberto,
   aoFechar,
 }: PropsModalComprovativo) {
-  if (!aberto) return null;
+  const [montado, setMontado] = useState(false);
+
+  useEffect(() => {
+    setMontado(true);
+  }, []);
+
+  useEffect(() => {
+    if (!aberto) return;
+    function aoEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") aoFechar();
+    }
+    const overflowOriginal = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", aoEsc);
+    return () => {
+      document.body.style.overflow = overflowOriginal;
+      document.removeEventListener("keydown", aoEsc);
+    };
+  }, [aberto, aoFechar]);
+
+  if (!aberto || !montado) return null;
 
   const dataFormatada = new Intl.DateTimeFormat("pt-AO", {
     day: "2-digit",
@@ -531,105 +552,130 @@ export function ModalComprovativoPedidoPDF({
 
   const totalAulasMes = dados.frequenciaSemanal * 4;
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-center items-start overflow-y-auto bg-slate-950/85 p-3 sm:p-6 backdrop-blur-md">
-      {/* Container Principal */}
-      <div className="relative w-full max-w-4xl my-4 sm:my-8 rounded-2xl bg-white shadow-2xl overflow-hidden text-slate-900 border border-slate-200">
-        {/* Barra Superior Sticky */}
-        <div className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-800 bg-[#07182E] px-5 py-3.5 text-white shadow-md">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF2D75]/20 text-[#FF2D75]">
-              <FileText className="h-4 w-4" />
-            </div>
-            <div>
-              <span className="text-sm font-semibold text-white block">
+  const formatarDuracao = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) return `${m} min`;
+    if (m === 0) return `${h}h`;
+    return `${h}h ${m}min`;
+  };
+
+  const mapaObjetivos: Record<string, string> = {
+    AcompanhamentoContinuo: "Acompanhamento Contínuo",
+    MelhoriaNotas: "Melhoria de Notas",
+    PreparacaoTestes: "Preparação para Testes",
+    PreparacaoExames: "Preparação para Exames",
+    RecuperacaoMateria: "Recuperação de Matéria",
+    Outro: "Outro",
+  };
+
+  const objetivoLegivel = dados.objetivo
+    ? mapaObjetivos[dados.objetivo] || dados.objetivo
+    : null;
+
+  const duracaoLegivel = formatarDuracao(dados.duracaoMinutos);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/75 p-3 sm:p-6 backdrop-blur-[2px]"
+      onClick={aoFechar}
+    >
+      {/* Container Principal perfeitamente centrado com scroll interno limpo */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[5px] border border-slate-300 bg-white text-black shadow-2xl"
+      >
+        {/* Barra Superior Fixa do Modal */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-[#0A192F] px-5 py-3.5 text-white">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <FileText className="h-5 w-5 shrink-0 text-[#FF2D75]" />
+            <div className="min-w-0">
+              <span className="text-sm font-semibold text-white block truncate">
                 Comprovativo Oficial de Pedido
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-slate-300 block truncate">
                 TM-Educa · Ref: {dados.numeroPedido}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Botao
+          <div className="flex items-center gap-2 shrink-0">
+            <button
               type="button"
               onClick={() => imprimirComprovativoDireto(dados)}
-              className="gap-2 bg-[#FF2D75] hover:bg-[#E11D48] text-white text-xs px-4 py-2 rounded-xl shadow-sm transition-transform hover:scale-102"
+              className="inline-flex items-center gap-2 rounded-[5px] border border-[#FF2D75] bg-transparent px-4 py-2 text-xs font-medium text-white transition-all duration-500 ease-in-out hover:bg-[#FF2D75] cursor-pointer"
             >
-              <Printer className="h-4 w-4" />
-              <span>Descarregar / Imprimir PDF</span>
-            </Botao>
+              <Printer className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Descarregar / Imprimir PDF</span>
+              <span className="sm:hidden">PDF</span>
+            </button>
             <button
               type="button"
               onClick={aoFechar}
               aria-label="Fechar"
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+              className="flex h-8 w-8 items-center justify-center rounded-[5px] text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* DOCUMENTO OFICIAL NA TELA (Iniciando no Topo) */}
+        {/* DOCUMENTO OFICIAL NA TELA (Scroll interno limpo sem barra visível) */}
         <div
           id="comprovativo-oficial-imprimir"
-          className="p-8 sm:p-12 space-y-6 bg-white font-sans text-slate-900"
+          className="flex-1 overflow-y-auto sem-barra p-6 sm:p-10 space-y-6 bg-white font-sans text-black"
           style={{ fontFamily: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }}
         >
           {/* TOPO: LOGO & CABEÇALHO INSTITUCIONAL */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-[#0A192F] pb-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-300 pb-5">
             <div className="space-y-1.5">
               <LogoTMEduca tamanho="md" variante="horizontal" corTexto="escuro" />
               <p className="text-[11px] font-semibold tracking-wider uppercase text-[#FF2D75]">
                 Plataforma de Explicações ao Domicílio e Apoio Escolar
               </p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-neutral-700">
                 Luanda · República de Angola · www.tmeduca.ao
               </p>
             </div>
 
             <div className="sm:text-right space-y-1">
-              <span className="inline-block rounded-full bg-[#0A192F] px-3.5 py-1 text-[10px] font-bold tracking-wider uppercase text-white">
+              <span className="inline-block rounded-[4px] bg-[#0A192F] px-3 py-1 text-[10px] font-semibold tracking-wider uppercase text-white">
                 Comprovativo de Pedido
               </span>
-              <p className="text-xs font-mono font-bold text-slate-900 pt-1">
+              <p className="text-xs font-mono font-bold text-black pt-1">
                 Ref: {dados.numeroPedido}
               </p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-neutral-700">
                 Emitido em: {dataFormatada}
               </p>
             </div>
           </div>
 
-          {/* FAIXA DECORATIVA TM-EDUCA */}
-          <div className="h-1 w-full bg-gradient-to-r from-[#FF2D75] via-[#0A192F] to-[#10B981] rounded-full" />
-
           {/* DADOS DO ENCARREGADO E DO ALUNO (2 COLUNAS) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 rounded-[5px] border border-slate-300 bg-slate-50 p-4 text-xs">
             {/* Coluna 1: Encarregado */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-700 border-b border-slate-200 pb-1">
                 Encarregado de Educação
               </p>
-              <p className="text-sm font-bold text-[#0A192F]">
+              <p className="text-sm font-semibold text-black">
                 {dados.nomeEncarregado}
               </p>
               {dados.telefoneEncarregado && (
-                <p className="text-slate-600 flex items-center gap-1.5">
-                  <Phone className="h-3 w-3 text-[#FF2D75]" />
+                <p className="text-neutral-800 flex items-center gap-1.5">
+                  <Phone className="h-3.5 w-3.5 text-[#FF2D75]" />
                   {dados.telefoneEncarregado}
                 </p>
               )}
               {dados.emailEncarregado && (
-                <p className="text-slate-600 flex items-center gap-1.5">
-                  <Mail className="h-3 w-3 text-[#FF2D75]" />
+                <p className="text-neutral-800 flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 text-[#FF2D75]" />
                   {dados.emailEncarregado}
                 </p>
               )}
               {dados.municipio && (
-                <p className="text-slate-600 flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3 text-[#FF2D75]" />
+                <p className="text-neutral-800 flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-[#FF2D75]" />
                   {dados.municipio}
                   {dados.bairro ? `, ${dados.bairro}` : ""}
                   {dados.endereco ? ` (${dados.endereco})` : ""}
@@ -639,44 +685,45 @@ export function ModalComprovativoPedidoPDF({
 
             {/* Coluna 2: Aluno */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-700 border-b border-slate-200 pb-1">
                 Educando / Percurso Escolar
               </p>
-              <p className="text-sm font-bold text-[#0A192F]">
+              <p className="text-sm font-semibold text-black">
                 {dados.nomeAluno}
               </p>
-              <p className="text-slate-700 font-semibold flex items-center gap-1.5">
+              <p className="text-black font-medium flex items-center gap-1.5">
                 <GraduationCap className="h-3.5 w-3.5 text-[#FF2D75]" />
                 Ano Escolar: {dados.anoEscolar}
               </p>
-              <p className="text-slate-600">
+              <p className="text-neutral-800">
                 Sistema de Ensino: {dados.sistemaEnsino || "Geral Angolano"}
               </p>
-              {dados.objetivo && (
-                <p className="text-slate-600">
-                  <span className="font-medium text-slate-700">Foco:</span> {dados.objetivo}
+              {objetivoLegivel && (
+                <p className="text-neutral-800">
+                  <span className="font-medium text-black">Foco:</span>{" "}
+                  {objetivoLegivel}
                 </p>
               )}
             </div>
           </div>
 
           {/* DISCIPLINAS INTEGRADAS NO PLANO */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#0A192F] flex items-center gap-2">
+          <div className="space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200 pb-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                 <BookOpen className="h-3.5 w-3.5 text-[#FF2D75]" />
                 Disciplinas Abrangidas no Plano ({dados.disciplinas.length})
               </p>
-              <span className="text-[11px] font-semibold text-emerald-700">
-                ✓ Valor único por ano escolar (Sem custo adicional por disciplina)
+              <span className="text-[11px] font-medium text-[#0A192F]">
+                Valor único por ano escolar (sem custo adicional por disciplina)
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pt-0.5">
               {dados.disciplinas.map((disc, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-[#0A192F]"
+                  className="inline-flex items-center gap-1.5 rounded-[5px] border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-black"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-[#FF2D75]" />
                   {disc}
@@ -684,82 +731,93 @@ export function ModalComprovativoPedidoPDF({
               ))}
             </div>
 
-            <p className="text-[11px] text-slate-500 italic">
-              * Conforme a política comercial TM-Educa, o valor do serviço é tabelado estritamente por ano de escolaridade e frequência semanal. Todas as disciplinas selecionadas estão plenamente integradas no mesmo acompanhamento sem cobrança adicional.
+            <p className="text-[11px] text-neutral-700">
+              Conforme a política comercial TM-Educa, o valor do serviço é tabelado por ano de escolaridade e frequência semanal. Todas as disciplinas selecionadas estão integradas no mesmo acompanhamento.
             </p>
           </div>
 
           {/* LOGÍSTICA E CONDIÇÕES CONTRATADAS */}
-          <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#0A192F] border-b border-slate-200 pb-1">
+          <div className="space-y-2.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-black border-b border-slate-200 pb-1.5">
               Condições Logísticas & Calendário
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
-              <div className="rounded-lg border border-slate-200 p-2.5">
-                <span className="text-[10px] text-slate-500 block">Modalidade</span>
-                <span className="font-bold text-[#0A192F]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-0.5">
+              <div className="rounded-[5px] border border-slate-300 p-3">
+                <span className="text-[10px] text-neutral-700 block">Modalidade</span>
+                <span className="font-semibold text-black">
                   {dados.modalidade === "Domicilio" ? "Ao Domicílio" : "Online Interativo"}
                 </span>
               </div>
 
-              <div className="rounded-lg border border-slate-200 p-2.5">
-                <span className="text-[10px] text-slate-500 block">Duração da Sessão</span>
-                <span className="font-bold text-[#0A192F]">{dados.duracaoMinutos} Minutos</span>
+              <div className="rounded-[5px] border border-slate-300 p-3">
+                <span className="text-[10px] text-neutral-700 block">Duração da Sessão</span>
+                <span className="font-semibold text-black">{duracaoLegivel}</span>
               </div>
 
-              <div className="rounded-lg border border-slate-200 p-2.5">
-                <span className="text-[10px] text-slate-500 block">Frequência Semanal</span>
-                <span className="font-bold text-[#0A192F]">
+              <div className="rounded-[5px] border border-slate-300 p-3">
+                <span className="text-[10px] text-neutral-700 block">Frequência Semanal</span>
+                <span className="font-semibold text-black">
                   {dados.frequenciaSemanal}x por semana
                 </span>
               </div>
 
-              <div className="rounded-lg border border-slate-200 p-2.5">
-                <span className="text-[10px] text-slate-500 block">Horário Preferencial</span>
-                <span className="font-bold text-[#0A192F]">{dados.horarioPreferencial}</span>
+              <div className="rounded-[5px] border border-slate-300 p-3">
+                <span className="text-[10px] text-neutral-700 block">Horário Preferencial</span>
+                <span className="font-semibold text-black">{dados.horarioPreferencial}</span>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600">
-              <span className="font-semibold text-slate-700">Dias de Aulas:</span> {dados.diasSemana}
+            <p className="text-xs text-neutral-800">
+              <span className="font-semibold text-black">Dias de Aulas:</span>{" "}
+              {dados.diasSemana}
             </p>
           </div>
 
           {/* QUADRO FINANCEIRO OFICIAL */}
-          <div className="rounded-xl border border-slate-200 overflow-hidden">
+          <div className="rounded-[5px] border border-slate-300 overflow-hidden">
             <div className="bg-[#0A192F] px-4 py-2.5 text-white flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider">
+              <span className="text-xs font-semibold uppercase tracking-wider">
                 Investimento Regulamentado Oficial
               </span>
               <span className="text-[11px] text-slate-300">
-                Tabela Oficial TM-Educa {dados.anoEscolar}
+                Tabela Oficial TM-Educa · {dados.anoEscolar}
               </span>
             </div>
 
-            <div className="divide-y divide-slate-100 bg-white text-xs">
+            <div className="divide-y divide-slate-200 bg-white text-xs">
               <div className="flex items-center justify-between px-4 py-2.5">
-                <span className="text-slate-600">Preço Regulamentado por Aula ({dados.duracaoMinutos} min):</span>
-                <span className="font-bold text-slate-900">{formatarKz(dados.precoUnitarioKz)}</span>
+                <span className="text-neutral-800">
+                  Preço Regulamentado por Aula ({duracaoLegivel}):
+                </span>
+                <span className="font-semibold text-black">
+                  {formatarKz(dados.precoUnitarioKz)}
+                </span>
               </div>
 
               <div className="flex items-center justify-between px-4 py-2.5">
-                <span className="text-slate-600">
+                <span className="text-neutral-800">
                   Carga Horária Mensal ({dados.frequenciaSemanal} aulas/sem × 4 semanas):
                 </span>
-                <span className="font-bold text-slate-900">{totalAulasMes} Aulas no Mês</span>
+                <span className="font-semibold text-black">
+                  {totalAulasMes} Aulas no Mês
+                </span>
               </div>
 
               <div className="flex items-center justify-between px-4 py-2.5">
-                <span className="text-slate-600">Disciplinas Abrangidas ({dados.disciplinas.length}):</span>
-                <span className="font-semibold text-emerald-700">Incluídas no Plano (Sem acréscimo)</span>
+                <span className="text-neutral-800">
+                  Disciplinas Abrangidas ({dados.disciplinas.length}):
+                </span>
+                <span className="font-semibold text-black">
+                  Incluídas no Plano (Sem acréscimo)
+                </span>
               </div>
 
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-50/80 border-t-2 border-slate-200">
-                <span className="text-sm font-bold text-[#0A192F]">
+              <div className="flex items-center justify-between px-4 py-3.5 bg-slate-50 border-t border-slate-300">
+                <span className="text-sm font-semibold text-black">
                   Estimativa Mensal Oficial:
                 </span>
-                <span className="text-xl font-black text-[#FF2D75]">
+                <span className="text-xl font-bold text-[#FF2D75]">
                   {formatarKz(dados.estimativaMensalKz)}
                 </span>
               </div>
@@ -767,9 +825,9 @@ export function ModalComprovativoPedidoPDF({
           </div>
 
           {/* TERMOS E DIZERES INSTITUCIONAIS */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-[11px] leading-relaxed text-slate-600 space-y-1.5">
-            <p className="font-bold text-[#0A192F] uppercase text-[10px] tracking-wider flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+          <div className="rounded-[5px] border border-slate-300 bg-slate-50 p-4 text-[11px] leading-relaxed text-neutral-800 space-y-1.5">
+            <p className="font-semibold text-black uppercase text-[10px] tracking-wider flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#FF2D75]" />
               Garantias e Dizeres Institucionais TM-Educa
             </p>
             <p>
@@ -784,29 +842,30 @@ export function ModalComprovativoPedidoPDF({
           </div>
 
           {/* RODAPÉ COM CARIMBO DE VALIDAÇÃO */}
-          <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+          <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-700">
             <div className="space-y-0.5 text-center sm:text-left">
-              <p className="font-semibold text-slate-700">TM-Educa Serviços Educacionais, Lda.</p>
+              <p className="font-semibold text-black">TM-Educa Serviços Educacionais, Lda.</p>
               <p>Luanda, Angola · Telefone / WhatsApp: (+244) 955 916 711 · tmeduca99@gmail.com</p>
-              <p className="text-[10px] text-slate-400">Documento emitido eletronicamente pela plataforma TM-Educa</p>
+              <p className="text-[10px] text-neutral-600">Documento emitido eletronicamente pela plataforma TM-Educa</p>
             </div>
 
-            {/* Carimbo Visual Digital */}
-            <div className="border-2 border-emerald-600/80 rounded-xl px-3.5 py-1.5 text-center rotate-[-2deg] bg-emerald-50/50">
-              <p className="text-[9px] font-black uppercase tracking-wider text-emerald-800">
+            {/* Carimbo Visual Digital nas cores do sistema */}
+            <div className="border-2 border-[#0A192F] rounded-[5px] px-3.5 py-1.5 text-center">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-[#0A192F]">
                 TM-EDUCA ANGOLA
               </p>
-              <p className="text-[8px] font-bold text-emerald-700">
+              <p className="text-[8px] font-semibold text-[#FF2D75]">
                 REGISTO VÁLIDO & VERIFICADO
               </p>
-              <p className="text-[8px] font-mono text-emerald-600">
+              <p className="text-[8px] font-mono text-neutral-700">
                 {new Date(dados.dataEmissao).toISOString().slice(0, 10)}
               </p>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

@@ -8,7 +8,6 @@ import {
   Send,
   UserCheck,
   GraduationCap,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   Copy,
@@ -145,14 +144,14 @@ export function VisualizadorComunicacaoProfessor({
                           Encarregado(a): {item.encarregado.nome}
                         </span>
                       </div>
-                      <Badge className="rounded-[5px] text-[10px] font-normal bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
+                      <Badge className="rounded-[5px] text-[10px] font-normal bg-[#FF2D75]/20 text-[#FF2D75] border-[#FF2D75]/30">
                         {item.disciplina}
                       </Badge>
                     </div>
 
                     <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-200/20 text-[11px]">
                       <span className="flex items-center gap-1">
-                        <Phone className="w-3 h-3 text-emerald-400" />
+                        <Phone className="w-3 h-3 text-[#FF2D75]" />
                         {item.encarregado.telefone}
                       </span>
                     </div>
@@ -175,7 +174,7 @@ export function VisualizadorComunicacaoProfessor({
                   href="https://wa.me/244955916711?text=Olá,%20sou%20professor%20da%20TM-Educa%20e%20solicito%20apoio%20pedagógico."
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-normal cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#FF2D75] dark:text-[#FF2D75] hover:underline font-normal cursor-pointer"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   WhatsApp da Coordenação (+244 955 916 711)
@@ -215,7 +214,7 @@ export function VisualizadorComunicacaoProfessor({
                       <button
                         type="button"
                         onClick={() => abrirWhatsApp(gerarMensagemWhatsApp("apresentacao"))}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[5px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-normal shadow-sm cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[5px] bg-[#FF2D75] hover:bg-[#e11d62] text-white text-xs font-normal shadow-sm cursor-pointer"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         WhatsApp
@@ -244,7 +243,7 @@ export function VisualizadorComunicacaoProfessor({
                         <Botao
                           tamanho="sm"
                           onClick={() => abrirWhatsApp(gerarMensagemWhatsApp("apresentacao"))}
-                          className="rounded-[5px] text-xs h-7 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-normal"
+                          className="rounded-[5px] text-xs h-7 w-full bg-[#FF2D75] hover:bg-[#e11d62] text-white font-normal"
                         >
                           Enviar Apresentação
                         </Botao>
@@ -315,7 +314,7 @@ export function VisualizadorComunicacaoProfessor({
                       <Botao
                         disabled={!mensagemPersonalizada.trim()}
                         onClick={() => abrirWhatsApp(mensagemPersonalizada)}
-                        className="rounded-[5px] text-xs h-8 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-normal gap-1.5"
+                        className="rounded-[5px] text-xs h-8 px-4 bg-[#FF2D75] hover:bg-[#e11d62] text-white font-normal gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
                         Enviar via WhatsApp
