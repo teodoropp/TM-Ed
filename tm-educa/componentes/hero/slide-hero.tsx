@@ -75,10 +75,10 @@ export function SlideHero({
           />
         )}
 
-        {/* Cartão de texto com efeito transparente (glassmorphism) no mobile para não ofuscar a imagem */}
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-end md:items-center justify-start p-3.5 pb-14 sm:p-8 sm:pl-24 md:p-10 md:pl-28 lg:pl-32">
+        {/* Cartão de texto com efeito glass real (vidro translúcido) para não ofuscar a imagem */}
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-end md:items-center justify-start p-3.5 pb-6 sm:p-8 sm:pl-24 md:p-10 md:pl-28 lg:pl-32">
           <div
-            className={`pointer-events-none relative flex w-full max-w-[340px] sm:max-w-[400px] flex-col overflow-hidden rounded-xl md:rounded-none border border-white/30 bg-white/55 dark:border-white/15 dark:bg-[#07182E]/50 md:border-transparent md:bg-white/95 md:dark:bg-[#07182E]/95 p-3.5 sm:p-6 shadow-2xl backdrop-blur-md md:backdrop-blur-xl transition-all duration-700 delay-100 ${
+            className={`pointer-events-none relative flex w-full max-w-[340px] sm:max-w-[400px] flex-col overflow-hidden rounded-2xl md:rounded-lg border border-white/45 bg-white/30 dark:border-white/20 dark:bg-[#07182E]/35 md:bg-white/65 md:dark:bg-[#07182E]/65 p-4 sm:p-6 shadow-[0_8px_32px_rgba(7,24,46,0.22)] backdrop-blur-xl transition-all duration-700 delay-100 ${
               estaAtivo
                 ? "translate-y-0 opacity-100"
                 : "translate-y-6 opacity-0"

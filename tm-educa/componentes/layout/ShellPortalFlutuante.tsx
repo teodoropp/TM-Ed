@@ -11,6 +11,7 @@ import { useTema } from "@/componentes/layout/provedor-tema";
 import { acaoEncerrarSessaoCliente } from "@/modulos/autenticacao/acoes";
 import { notificarFuncionalidadeBloqueada } from "@/componentes/onboarding/GuiaOnboardingPortal";
 import { AtivadorNotificacoesPush } from "@/componentes/notificacoes/AtivadorNotificacoesPush";
+import { TransicaoPagina } from "@/componentes/animacao/TransicaoPagina";
 import {
   BarraSuperiorMobile,
 } from "@/componentes/layout/BarraSuperiorMobile";
@@ -1154,12 +1155,12 @@ export function ShellPortalFlutuante({
         {/* CONTEÚDO PRINCIPAL */}
         <main
           className={cn(
-            "flex-1 w-full mx-auto px-3 pb-8 pt-2 sm:px-6 lg:px-8",
+            "flex-1 w-full overflow-x-clip mx-auto px-3 pb-8 pt-2 sm:px-6 lg:px-8",
             temCascaMobile &&
               "px-4 pt-4 pb-[calc(84px+env(safe-area-inset-bottom))] lg:px-8 lg:pt-2 lg:pb-8",
             maxWidthConteudo,
           )}>
-          {children}
+          <TransicaoPagina>{children}</TransicaoPagina>
         </main>
 
         {temCascaMobile && itensBarraInferior && (

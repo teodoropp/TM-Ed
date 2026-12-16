@@ -424,6 +424,38 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   animation: tmPageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes tmRouteEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tm-route-enter {
+  animation: tmRouteEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tmRouteBar {
+  0% {
+    transform: translateX(-100%);
+  }
+  65% {
+    transform: translateX(-12%);
+  }
+  100% {
+    transform: translateX(0%);
+    opacity: 0;
+  }
+}
+
+.tm-route-bar {
+  animation: tmRouteBar 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @keyframes tmStaggerUp {
   0% {
     opacity: 0;

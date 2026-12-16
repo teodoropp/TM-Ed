@@ -15,7 +15,7 @@
  * manifesto — o suficiente para a aplicação ser instalável.
  */
 
-const VERSAO = "tm-educa-v2";
+const VERSAO = "tm-educa-v3";
 const CACHE_ESTATICA = `${VERSAO}-estatica`;
 
 const PRECARREGAR = [

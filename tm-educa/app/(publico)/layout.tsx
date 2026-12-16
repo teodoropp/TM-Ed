@@ -3,6 +3,7 @@ import { CabecalhoBase } from "@/componentes/layout/cabecalho-base";
 import { RodapeBase } from "@/componentes/layout/rodape-base";
 import { BotaoFlutuanteWhatsapp } from "@/componentes/inicio/botao-flutuante-whatsapp";
 import { BarraProgressoLeitura } from "@/componentes/animacao/BarraProgressoLeitura";
+import { TransicaoPagina } from "@/componentes/animacao/TransicaoPagina";
 
 /**
  * Layout do site público da TM-Educa.
@@ -29,7 +30,9 @@ export default function LayoutPublico({ children }: { children: React.ReactNode 
         <CabecalhoBase />
       </Suspense>
 
-      <main className="flex-1 w-full overflow-x-clip">{children}</main>
+      <main className="flex-1 w-full overflow-x-clip">
+        <TransicaoPagina>{children}</TransicaoPagina>
+      </main>
 
       <RodapeBase />
 
