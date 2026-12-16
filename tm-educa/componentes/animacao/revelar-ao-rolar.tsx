@@ -13,17 +13,16 @@ interface PropsRevelarAoRolar {
 }
 
 /**
- * Componente de revelação suave e profissional ao rolar (Scroll Reveal).
- * Utiliza IntersectionObserver nativo de alta performance (60 FPS) para animar
- * a entrada de secções, cartões e títulos sem dependências pesadas.
+ * Componente de revelação fluida (blur-to-sharp + slide + spring easing) ao rolar.
+ * Usa IntersectionObserver nativo a 60 FPS sem dependências externas.
  */
 export function RevelarAoRolar({
   children,
   animacao = "fade-up",
-  duracaoMs = 700,
+  duracaoMs = 750,
   atrasoMs = 0,
   className = "",
-  distanciaPx = 28,
+  distanciaPx = 36,
   desencadearUmaVez = true,
 }: PropsRevelarAoRolar) {
   const [visivel, setVisivel] = useState(false);
@@ -33,7 +32,6 @@ export function RevelarAoRolar({
     const elemento = elementoRef.current;
     if (!elemento) return;
 
-    // Se o utilizador prefere movimento reduzido no SO, exibe imediatamente
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setVisivel(true);
       return;
@@ -53,8 +51,8 @@ export function RevelarAoRolar({
         });
       },
       {
-        threshold: 0.05,
-        rootMargin: "0px 0px -20px 0px",
+        threshold: 0.1,
+        rootMargin: "0px 0px -48px 0px",
       }
     );
 
@@ -70,9 +68,9 @@ export function RevelarAoRolar({
 
     switch (animacao) {
       case "fade-up":
-        return `translate3d(0, ${distanciaPx}px, 0)`;
+        return `translate3d(0, ${distanciaPx}px, 0) scale(0.985)`;
       case "fade-down":
-        return `translate3d(0, -${distanciaPx}px, 0)`;
+        return `translate3d(0, -${distanciaPx}px, 0) scale(0.985)`;
       case "fade-left":
         return `translate3d(-${distanciaPx}px, 0, 0)`;
       case "fade-right":
@@ -88,18 +86,19 @@ export function RevelarAoRolar({
   return (
     <div
       ref={elementoRef}
-      className={`transition-all ${className}`}
+      className={className}
       style={{
         opacity: visivel ? 1 : 0,
         transform: obterEstiloTransform(),
+        filter: visivel ? "blur(0px)" : "blur(5px)",
+        transitionProperty: "opacity, transform, filter",
         transitionDuration: `${duracaoMs}ms`,
         transitionDelay: `${atrasoMs}ms`,
-        transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
-        willChange: "opacity, transform",
+        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        willChange: "opacity, transform, filter",
       }}
     >
       {children}
     </div>
   );
 }
-

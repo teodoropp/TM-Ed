@@ -211,7 +211,7 @@ export default async function PaginaPortalEncarregado() {
       </div>
 
       {/* DESKTOP — BENTO GRID EXECUTIVO */}
-      <div className="hidden space-y-5 lg:block">
+      <div className="tm-stagger hidden space-y-5 lg:block">
         {/* LINHA 1: HERO + KPIs (8) | RESUMO FINANCEIRO & PENDÊNCIAS (4) */}
         <section className="grid grid-cols-12 gap-5">
           <div className="col-span-8 flex flex-col justify-between rounded-[8px] border border-white/10 border-l-[3px] border-l-[#FF2D75] bg-gradient-to-br from-[#0A192F] via-[#0B1E38] to-[#071426] p-6 text-white shadow-sm">
@@ -433,7 +433,7 @@ export default async function PaginaPortalEncarregado() {
                 <Link
                   key={acao.href + acao.rotulo}
                   href={acao.href}
-                  className="group flex flex-col justify-between rounded-[6px] border border-slate-200 p-3.5 transition-colors hover:border-[#FF2D75]/50 dark:border-slate-800 dark:hover:border-[#FF2D75]/50"
+                  className="tm-interativo group flex flex-col justify-between rounded-[6px] border border-slate-200 p-3.5 dark:border-slate-800"
                 >
                   <div className="flex items-center justify-between">
                     <acao.icone className="h-4 w-4 text-[#FF2D75]" />

@@ -32,7 +32,7 @@ export const Botao = React.forwardRef<HTMLButtonElement, PropriedadesBotao>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center font-normal transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2D75] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+          "tm-btn-fluido inline-flex items-center justify-center font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2D75] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
           variantesClasses[variante],
           tamanhosClasses[tamanho],
           className

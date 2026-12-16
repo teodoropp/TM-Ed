@@ -4,6 +4,7 @@ import * as React from "react";
 import { Contentor } from "@/componentes/ui/contentor";
 import { Secao } from "@/componentes/ui/secao";
 import { RevelarAoRolar } from "@/componentes/animacao/revelar-ao-rolar";
+import { CartaoSpotlight } from "@/componentes/animacao/CartaoSpotlight";
 
 interface EtapaMetodologia {
   passo: string;
@@ -96,7 +97,7 @@ export const SeccaoComoFunciona: React.FC = () => {
                 atrasoMs={idx * 140}
                 className="h-full"
               >
-                <div className="group flex flex-col items-center text-center space-y-2.5 relative max-w-[260px] mx-auto p-4 rounded-xl transition-all duration-300 hover:-translate-y-2 hover:bg-slate-50/80 dark:hover:bg-[#102A45]/30">
+                <CartaoSpotlight className="group flex flex-col items-center text-center space-y-2.5 relative max-w-[260px] mx-auto p-4 rounded-xl border border-transparent hover:bg-slate-50/80 dark:hover:bg-[#102A45]/30">
                   {/* Linha Vertical Tracejada para Mobile */}
                   <div
                     className="md:hidden absolute left-[-16px] top-6 bottom-[-32px] w-[1.5px] border-l-2 border-dashed border-[#FF2D75]/40 pointer-events-none"
@@ -120,7 +121,7 @@ export const SeccaoComoFunciona: React.FC = () => {
                   <p className="text-[12.5px] sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                     {etapa.descricao}
                   </p>
-                </div>
+                </CartaoSpotlight>
               </RevelarAoRolar>
             ))}
           </div>

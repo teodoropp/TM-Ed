@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { CabecalhoBase } from "@/componentes/layout/cabecalho-base";
 import { RodapeBase } from "@/componentes/layout/rodape-base";
 import { BotaoFlutuanteWhatsapp } from "@/componentes/inicio/botao-flutuante-whatsapp";
+import { BarraProgressoLeitura } from "@/componentes/animacao/BarraProgressoLeitura";
 
 /**
  * Layout do site público da TM-Educa.
@@ -18,6 +19,8 @@ import { BotaoFlutuanteWhatsapp } from "@/componentes/inicio/botao-flutuante-wha
 export default function LayoutPublico({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <BarraProgressoLeitura />
+
       <Suspense
         fallback={
           <div className="h-14 border-b border-slate-200/60 bg-white dark:bg-[#07101c]" />

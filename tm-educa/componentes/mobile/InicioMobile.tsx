@@ -136,7 +136,7 @@ export function InicioMobile({
   }).format(new Date());
 
   return (
-    <div className="space-y-4">
+    <div className="tm-stagger space-y-4">
       {/* CABEÇALHO LIMPO */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="min-w-0">
@@ -163,7 +163,7 @@ export function InicioMobile({
       {proximaAula ? (
         <Link
           href="/portal-encarregado/acompanhamentos"
-          className="block rounded-[10px] border border-white/10 border-l-[3px] border-l-[#FF2D75] bg-gradient-to-br from-[#0A192F] via-[#0B1E38] to-[#071426] p-4 text-white shadow-sm"
+          className="tm-interativo block rounded-[10px] border border-white/10 border-l-[3px] border-l-[#FF2D75] bg-gradient-to-br from-[#0A192F] via-[#0B1E38] to-[#071426] p-4 text-white shadow-sm"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-widest text-[#FF6E9C]">
@@ -306,7 +306,7 @@ export function InicioMobile({
           <Link
             key={atalho.href}
             href={atalho.href}
-            className="flex items-center gap-2.5 rounded-[10px] border border-slate-200 bg-white px-3.5 py-3 text-[12.5px] font-semibold text-black shadow-sm transition-colors active:bg-slate-50 dark:border-slate-800 dark:bg-[#07182E] dark:text-white"
+            className="tm-interativo flex items-center gap-2.5 rounded-[10px] border border-slate-200 bg-white px-3.5 py-3 text-[12.5px] font-semibold text-black shadow-sm dark:border-slate-800 dark:bg-[#07182E] dark:text-white"
           >
             <atalho.icone className="h-4 w-4 shrink-0 text-[#FF2D75]" />
             <span className="truncate">{atalho.rotulo}</span>
