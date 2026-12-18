@@ -78,7 +78,7 @@ export function SlideHero({
         {/* Cartão de texto com efeito glass real (vidro translúcido) para não ofuscar a imagem */}
         <div className="pointer-events-none absolute inset-0 z-20 flex items-end md:items-center justify-start p-3.5 pb-6 sm:p-8 sm:pl-24 md:p-10 md:pl-28 lg:pl-32">
           <div
-            className={`pointer-events-none relative flex w-full max-w-[340px] sm:max-w-[400px] flex-col overflow-hidden rounded-2xl md:rounded-lg border border-white/45 bg-white/30 dark:border-white/20 dark:bg-[#07182E]/35 md:bg-white/65 md:dark:bg-[#07182E]/65 p-4 sm:p-6 shadow-[0_8px_32px_rgba(7,24,46,0.22)] backdrop-blur-xl transition-all duration-700 delay-100 ${
+            className={`pointer-events-none relative flex w-full max-w-[340px] sm:max-w-[400px] flex-col overflow-hidden rounded-2xl md:rounded-2xl border border-white/45 bg-white/30 dark:border-white/25 dark:bg-[#07182E]/35 md:bg-white/35 md:dark:bg-[#07182E]/45 p-4 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_32px_rgba(7,24,46,0.22)] backdrop-blur-xl transition-all duration-700 delay-100 ${
               estaAtivo
                 ? "translate-y-0 opacity-100"
                 : "translate-y-6 opacity-0"
@@ -102,7 +102,7 @@ export function SlideHero({
               {/* Subtítulo em Segoe Regular */}
               {slide.subtitulo && (
                 <p
-                  className="text-xs sm:text-[13px] font-normal leading-relaxed text-[#07182E]/90 dark:text-white/90 md:text-slate-600 md:dark:text-slate-300"
+                  className="text-xs sm:text-[13px] font-normal leading-relaxed text-[#07182E]/90 dark:text-white"
                   style={{
                     fontFamily: "'Segoe UI', -apple-system, sans-serif",
                     fontWeight: 400,
@@ -113,7 +113,7 @@ export function SlideHero({
 
               {/* Chancelas em Segoe Regular */}
               <div
-                className="pt-2 flex items-center gap-3 text-[11px] font-normal text-[#07182E] dark:text-white/90 border-t border-white/30 dark:border-white/15 md:border-slate-100 md:dark:border-slate-800"
+                className="pt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-normal text-[#07182E] dark:text-white/90 border-t border-white/40 dark:border-white/25"
                 style={{
                   fontFamily: "'Segoe UI', -apple-system, sans-serif",
                   fontWeight: 400,

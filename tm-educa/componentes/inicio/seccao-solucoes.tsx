@@ -587,7 +587,7 @@ export function SeccaoSolucoes({ dadosAnos = [] }: SeccaoSolucoesProps) {
           BANNER INFORMATIVO (CARROSSEL COM LADO ESCURO E FOTO REALISTA)
          ========================================================================= */}
       <div
-        className="relative w-full xl:w-[1355px] xl:left-[-70px] rounded-[5px] overflow-hidden bg-[#061427] shadow-2xl mb-16 h-[400px] sm:h-[430px] md:h-[450px] flex items-center group/banner"
+        className="relative w-full xl:w-[1355px] xl:left-[-70px] rounded-[5px] overflow-hidden bg-[#061427] shadow-2xl mb-16 grid group/banner"
         onMouseEnter={() => setPausadoBanner(true)}
         onMouseLeave={() => setPausadoBanner(false)}>
         {SLIDES_BANNER_INFORMATIVO.map((slide, index) => {
@@ -596,28 +596,33 @@ export function SeccaoSolucoes({ dadosAnos = [] }: SeccaoSolucoesProps) {
           return (
             <div
               key={slide.id}
-              className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out flex items-center ${
+              aria-hidden={!estaAtivo}
+              className={`relative col-start-1 row-start-1 w-full transition-opacity duration-700 ease-in-out sm:flex sm:items-center sm:h-[450px] ${
                 estaAtivo
                   ? "opacity-100 z-10 pointer-events-auto"
                   : "opacity-0 z-0 pointer-events-none"
               }`}>
-              {/* Lado Direito: Fotografia Realista de Alta Resolução */}
-              <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[65%] lg:w-[58%] h-full overflow-hidden">
+              {/* Fotografia Realista de Alta Resolução:
+                  mobile = faixa 16:9 acima do texto (sem cortes nem zoom);
+                  web = lado direito em ecrã inteiro. */}
+              <div className="relative w-full aspect-[16/9] sm:absolute sm:inset-y-0 sm:right-0 sm:left-auto sm:h-full sm:w-[65%] lg:w-[58%] overflow-hidden">
                 <Image
                   src={slide.imagem}
                   alt={slide.altImagem}
                   fill
-                  sizes="(max-width: 768px) 100vw, 60vw"
-                  className="object-cover object-top select-none"
+                  sizes="(max-width: 640px) 100vw, 60vw"
+                  className="object-cover object-center sm:object-top select-none"
                   priority={index === 0}
                 />
+                {/* Suave fusão da imagem no fundo escuro (apenas mobile) */}
+                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#061427] via-[#061427]/60 to-transparent sm:hidden pointer-events-none" />
               </div>
 
-              {/* Degradê Transversal: Lado Esquerdo Escuro e Fade Suave para a Imagem */}
-              <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-[#061427] via-[#061427] via-55% sm:via-48% lg:via-42% to-transparent z-10 pointer-events-none" />
+              {/* Degradê Transversal no ecrã largo: Lado Esquerdo Escuro e Fade Suave para a Imagem */}
+              <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#061427] via-[#061427] via-48% lg:via-42% to-transparent z-10 pointer-events-none" />
 
-              {/* Lado Esquerdo: Conteúdo Textual com Tipografia da Identidade */}
-              <div className="relative z-20 max-w-xl p-6 sm:p-10 lg:p-12 space-y-3.5">
+              {/* Conteúdo Textual com Tipografia da Identidade */}
+              <div className="relative z-20 w-full max-w-xl p-5 pb-16 sm:p-10 lg:p-12 space-y-3.5">
                 <div className="flex items-center gap-2">
                   <span className="w-5 h-[2px] bg-[#FF2D75] rounded-full" />
                   <span className="text-xs uppercase tracking-wider text-[#FF2D75] font-semibold">
@@ -629,7 +634,7 @@ export function SeccaoSolucoes({ dadosAnos = [] }: SeccaoSolucoesProps) {
                   {slide.titulo}
                 </h3>
 
-                <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-normal line-clamp-4">
+                <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-normal sm:line-clamp-4">
                   {slide.descricao}
                 </p>
 
@@ -640,7 +645,7 @@ export function SeccaoSolucoes({ dadosAnos = [] }: SeccaoSolucoesProps) {
         })}
 
         {/* Controlos do Carrossel (Setas e Indicadores de Navegação) */}
-        <div className="absolute bottom-5 right-5 sm:right-8 z-30 flex items-center gap-3">
+        <div className="absolute bottom-4 right-4 sm:bottom-5 sm:right-8 z-30 flex items-center gap-3">
           {/* Indicadores de Slide */}
           <div className="flex items-center gap-1.5 mr-2">
             {SLIDES_BANNER_INFORMATIVO.map((_, idx) => (

@@ -20,7 +20,13 @@ const TemaContexto = createContext<TemaContextoType>({
 
 export const CHAVE_STORAGE_TEMA = "tm-educa-tema";
 
-if (typeof window !== "undefined" && !(window as unknown as Record<string, boolean>).__tmSwLimpo) {
+// Só em desenvolvimento: em produção isto apagava o service worker (e as
+// notificações push) e recarregava a página a cada visita.
+if (
+  process.env.NODE_ENV !== "production" &&
+  typeof window !== "undefined" &&
+  !(window as unknown as Record<string, boolean>).__tmSwLimpo
+) {
   (window as unknown as Record<string, boolean>).__tmSwLimpo = true;
   try {
     const limparSW =

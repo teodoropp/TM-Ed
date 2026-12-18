@@ -15,7 +15,7 @@
  * manifesto — o suficiente para a aplicação ser instalável.
  */
 
-const VERSAO = "tm-educa-v3";
+const VERSAO = "tm-educa-v4";
 const CACHE_ESTATICA = `${VERSAO}-estatica`;
 
 const PRECARREGAR = [
@@ -92,11 +92,11 @@ self.addEventListener("fetch", (evento) => {
   // Navegação, API, server actions e ficheiros do Next: sempre rede.
   if (pedido.mode === "navigate" || !ehEstatico(url)) return;
 
+  /* Cache primeiro mas sempre a revalidar em segundo plano (stale-while-revalidate):
+     a página continua rápida/offline e as imagens actualizadas entram na visita seguinte. */
   evento.respondWith(
     caches.match(pedido).then((emCache) => {
-      if (emCache) return emCache;
-
-      return fetch(pedido).then((resposta) => {
+      const daRede = fetch(pedido).then((resposta) => {
         if (resposta && resposta.status === 200 && resposta.type === "basic") {
           const copia = resposta.clone();
           caches
@@ -106,6 +106,12 @@ self.addEventListener("fetch", (evento) => {
         }
         return resposta;
       });
+
+      if (emCache) {
+        evento.waitUntil(daRede.catch(() => undefined));
+        return emCache;
+      }
+      return daRede;
     })
   );
 });
